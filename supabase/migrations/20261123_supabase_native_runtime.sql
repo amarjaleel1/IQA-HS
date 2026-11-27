@@ -38,14 +38,14 @@ alter table public.documents
   add column if not exists updated_at timestamptz not null default now();
 update public.documents set file_name = coalesce(file_name, 'untitled') where file_name is null;
 alter table public.documents alter column file_name set not null;
-do $
+do $$
 begin
   if (select data_type from information_schema.columns where table_schema='public' and table_name='documents' and column_name='id') = 'text' then
     alter table public.documents alter column id set default gen_random_uuid()::text;
   elsif (select data_type from information_schema.columns where table_schema='public' and table_name='documents' and column_name='id') = 'uuid' then
     alter table public.documents alter column id set default gen_random_uuid();
   end if;
-end $;
+end $$;
 
 alter table public.document_chunks
   add column if not exists user_id uuid references auth.users(id) on delete cascade,
@@ -60,14 +60,14 @@ alter table public.document_chunks
 update public.document_chunks set chunk_text = '' where chunk_text is null;
 alter table public.document_chunks alter column chunk_text set not null;
 alter table public.document_chunks alter column source_kind set default 'document';
-do $
+do $$
 begin
   if (select data_type from information_schema.columns where table_schema='public' and table_name='document_chunks' and column_name='id') = 'text' then
     alter table public.document_chunks alter column id set default gen_random_uuid()::text;
   elsif (select data_type from information_schema.columns where table_schema='public' and table_name='document_chunks' and column_name='id') = 'uuid' then
     alter table public.document_chunks alter column id set default gen_random_uuid();
   end if;
-end $;
+end $$;
 
 alter table public.search_history
   add column if not exists user_id uuid references auth.users(id) on delete cascade,
@@ -76,14 +76,14 @@ alter table public.search_history
   add column if not exists filters jsonb not null default '{}'::jsonb;
 update public.search_history set query_text = coalesce(query_text, '') where query_text is null;
 alter table public.search_history alter column query_text set not null;
-do $
+do $$
 begin
   if (select data_type from information_schema.columns where table_schema='public' and table_name='search_history' and column_name='id') = 'text' then
     alter table public.search_history alter column id set default gen_random_uuid()::text;
   elsif (select data_type from information_schema.columns where table_schema='public' and table_name='search_history' and column_name='id') = 'uuid' then
     alter table public.search_history alter column id set default gen_random_uuid();
   end if;
-end $;
+end $$;
 
 alter table public.documents alter column user_id set not null;
 alter table public.document_chunks alter column user_id set not null;
@@ -94,7 +94,7 @@ create index if not exists chunks_user_document_idx on public.document_chunks(us
 create index if not exists search_history_user_created_idx on public.search_history(user_id, created_at desc);
 
 -- Reuse any existing full-text/vector index from the earlier schema instead of duplicating it.
-do $
+do $$
 begin
   if not exists (
     select 1 from pg_indexes
@@ -110,7 +110,7 @@ begin
   ) then
     create index chunks_embedding_hnsw_idx on public.document_chunks using hnsw (embedding vector_cosine_ops);
   end if;
-end $;
+end $$;
 
 alter table public.documents enable row level security;
 alter table public.document_chunks enable row level security;
@@ -157,7 +157,7 @@ using (bucket_id = 'documents' and (select auth.uid())::text = (storage.folderna
 
 create or replace function public.hybrid_search_rrf(
   query_text text,
-  query_embedding extensions.vector(384),
+  query_embedding vector(384),
   match_limit integer default 10,
   filter_kind text default null,
   filter_language text default null,
@@ -216,4 +216,4 @@ order by f.rrf_score desc
 limit greatest(1, least(match_limit, 100));
 $function$;
 
-grant execute on function public.hybrid_search_rrf(text, extensions.vector, integer, text, text, text, integer, text) to authenticated;
+grant execute on function public.hybrid_search_rrf(text, vector, integer, text, text, text, integer, text) to authenticated;

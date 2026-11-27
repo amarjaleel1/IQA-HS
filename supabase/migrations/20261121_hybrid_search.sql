@@ -211,7 +211,7 @@ RETURNS TABLE (
 )
 LANGUAGE sql
 SECURITY INVOKER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 WITH 
 -- 1. Full-Text Search Candidates (BM25-style ranking via ts_rank_cd)
