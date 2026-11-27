@@ -43,7 +43,9 @@ export interface DocumentChunkSpec {
  */
 export function chunkProseText(
   text: string,
-  pageNumber: number = 1,
+  // Undefined unless the caller really knows the page: the browser extractors do not track
+  // pages, and a default of 1 made every TXT/DOCX/PDF result claim "Page 1".
+  pageNumber?: number,
   maxWords: number = 180,
   overlapWords: number = 30
 ): DocumentChunkSpec[] {
@@ -72,6 +74,26 @@ export function chunkProseText(
   return chunks;
 }
 
+const IDENTIFIER_PATTERN = /[A-Za-z_][A-Za-z0-9_]{2,}/g;
+const CLASS_PATTERN = /\bclass\s+([A-Za-z_$][\w$]*)/;
+// Only real function/method definitions count; plain `const x = 5` or a Java field such as
+// `private int count;` is not a function.
+const FUNCTION_PATTERNS: RegExp[] = [
+  /\bdef\s+([A-Za-z_]\w*)\s*\(/, // Python
+  /\bfunction\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(/, // JS function declarations
+  /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/, // JS function expressions / arrows
+  /\b(?:public|private|protected)\s+(?:(?:static|final|abstract|synchronized|async|override)\s+)*[\w<>[\],.?]+\s+([A-Za-z_]\w*)\s*\(/, // Java/C#/TS methods
+];
+
+function findFunctionName(content: string): string | undefined {
+  let best: { index: number; name: string } | undefined;
+  for (const pattern of FUNCTION_PATTERNS) {
+    const m = pattern.exec(content);
+    if (m && (best === undefined || m.index < best.index)) best = { index: m.index, name: m[1] };
+  }
+  return best?.name;
+}
+
 /**
  * Splits source code into line-aware chunks.
  * Default: 250 lines with 20 lines overlap (matching Python chunk_code_symbols).
@@ -84,15 +106,12 @@ export function chunkSourceCode(
   overlapLines: number = 20
 ): DocumentChunkSpec[] {
   const lines = code.split(/\r?\n/);
-  if (lines.length === 0) return [];
+  // Whitespace-only sources have nothing to index (they produced a filename-only chunk).
+  if (!code.trim()) return [];
 
   // Identify top-level classes or functions using regex heuristics
   const chunks: DocumentChunkSpec[] = [];
   const step = Math.max(1, maxLines - overlapLines);
-
-  // Extract identifiers from code (variable/function/class names)
-  const idRegex = /[A-Za-z_][A-Za-z0-9_]{2,}/g;
-  const allIds = Array.from(new Set(code.match(idRegex) || [])).slice(0, 50);
 
   for (let start = 0; start < lines.length; start += step) {
     const selected = lines.slice(start, start + maxLines);
@@ -106,18 +125,20 @@ export function chunkSourceCode(
     let symbolKind: string | undefined;
     let symbolName: string | undefined;
 
-    const classMatch = content.match(/class\s+([A-Za-z0-9_]+)/);
-    const funcMatch = content.match(/(?:def|function|async\s+function|const|let|public|private)\s+([A-Za-z0-9_]+)/);
+    const classMatch = content.match(CLASS_PATTERN);
+    const funcName = findFunctionName(content);
 
     if (classMatch) {
       symbolKind = "class";
       symbolName = classMatch[1];
-    } else if (funcMatch) {
+    } else if (funcName) {
       symbolKind = "function";
-      symbolName = funcMatch[1];
+      symbolName = funcName;
     }
 
-    const chunkIdentifiers = allIds.filter((id) => content.includes(id)).slice(0, 20);
+    // Identifiers are collected per chunk; a file-wide list capped at 50 used to leave
+    // later chunks of long files with little or no identifier metadata.
+    const chunkIdentifiers = Array.from(new Set(content.match(IDENTIFIER_PATTERN) || [])).slice(0, 20);
     const enrichedText = searchableCode(
       symbolName || fileName,
       "",

@@ -1,11 +1,13 @@
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
-export const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".txt", ".py", ".java", ".js", ".jsx"] as const;
+// Keep in sync with the browser extractors (client-extractors.ts) that can index these types.
+export const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".txt", ".py", ".java", ".js", ".jsx", ".ts", ".tsx"] as const;
 
 export type UploadValidation = { valid: File[]; rejected: Array<{ name: string; reason: string }> };
 
 /**
- * Client-side pre-check so users get immediate, specific feedback. The server
- * remains the source of truth; it re-validates the extension.
+ * Upload rules, applied both as the UI pre-check and again inside ApiClient.uploadFiles().
+ * Server-side, the Supabase `documents` bucket enforces the 20 MB size cap
+ * (supabase/migrations/20261125_audit_remediation.sql).
  */
 export function validateUploads(files: File[]): UploadValidation {
   const valid: File[] = [];

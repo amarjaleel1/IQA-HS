@@ -39,10 +39,14 @@ export function useDialog<T extends HTMLElement>(open: boolean, onClose: () => v
       }
       const first = items[0];
       const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      const active = document.activeElement;
+      // Focus on the dialog container itself (tabIndex=-1) or outside it must also wrap,
+      // otherwise Shift+Tab from the container escapes to the page behind the modal.
+      const outsideItems = !active || active === node || !node.contains(active);
+      if (e.shiftKey && (active === first || outsideItems)) {
         e.preventDefault();
         last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
+      } else if (!e.shiftKey && (active === last || outsideItems)) {
         e.preventDefault();
         first.focus();
       }

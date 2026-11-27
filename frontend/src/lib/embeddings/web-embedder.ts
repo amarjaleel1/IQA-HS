@@ -56,7 +56,12 @@ export async function getWebEmbedder(
       await yieldToMain();
       extractorInstance = pipe as unknown as FeatureExtractor;
       return extractorInstance;
-    })();
+    })().catch((err: unknown) => {
+      // Do not cache a failed load (e.g. a transient model download error) for the rest
+      // of the page's life: the next call retries.
+      extractorPromise = null;
+      throw err;
+    });
   }
 
   return extractorPromise;
@@ -64,18 +69,19 @@ export async function getWebEmbedder(
 
 /**
  * Generate 384-dimensional dense vector for a single text string.
- * Output is L2-normalized (norm = 1.0).
+ * Output is L2-normalized (norm = 1.0). Returns null for blank text: an all-zero vector has
+ * no direction, so pgvector's cosine distance against it is NaN.
  */
 export async function embedText(
   text: string,
   onProgress?: (p: EmbeddingProgress) => void
-): Promise<number[]> {
-  await yieldToMain();
-  const extractor = await getWebEmbedder(onProgress);
+): Promise<number[] | null> {
   const clean = text.trim();
   if (!clean) {
-    return new Array(384).fill(0);
+    return null;
   }
+  await yieldToMain();
+  const extractor = await getWebEmbedder(onProgress);
 
   await yieldToMain();
   const output = await extractor(clean, { pooling: "mean", normalize: true });
@@ -84,18 +90,19 @@ export async function embedText(
 
 /**
  * Generate 384-dimensional embeddings for a batch of texts sequentially.
+ * Blank texts get `null` (stored as a NULL embedding and skipped by vector search).
  */
 export async function embedBatch(
   texts: string[],
   onProgress?: (index: number, total: number) => void
-): Promise<number[][]> {
+): Promise<Array<number[] | null>> {
   const extractor = await getWebEmbedder();
-  const results: number[][] = [];
+  const results: Array<number[] | null> = [];
 
   for (let i = 0; i < texts.length; i++) {
     const text = texts[i].trim();
     if (!text) {
-      results.push(new Array(384).fill(0));
+      results.push(null);
     } else {
       await yieldToMain();
       const output = await extractor(text, { pooling: "mean", normalize: true });

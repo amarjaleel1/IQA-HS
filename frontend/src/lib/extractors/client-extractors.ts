@@ -93,6 +93,79 @@ function decompressDeflate(bytes: Uint8Array): string | null {
   return null;
 }
 
+const PDF_ESCAPES: Record<string, string> = { n: "\n", r: "\r", t: "\t", b: "\b", f: "\f" };
+
+/**
+ * Scans PDF string operands in content-stream order. Literal strings may contain balanced
+ * nested parentheses and backslash escapes (\( \) \\ \n \ddd, line continuations);
+ * the previous regex /\(([^)]*)\)/ truncated "(f(x) = (a+b))" at the first ")".
+ */
+export function scanPdfStrings(content: string): string[] {
+  const out: string[] = [];
+  let i = 0;
+  while (i < content.length) {
+    const ch = content[i];
+    if (ch === "(") {
+      let depth = 1;
+      let str = "";
+      i++;
+      while (i < content.length && depth > 0) {
+        const c = content[i];
+        if (c === "\\") {
+          const next = content[i + 1];
+          if (next === undefined) {
+            i++;
+            break;
+          }
+          if (next in PDF_ESCAPES) {
+            str += PDF_ESCAPES[next];
+            i += 2;
+          } else if (next >= "0" && next <= "7") {
+            const oct = /^[0-7]{1,3}/.exec(content.slice(i + 1, i + 4))![0];
+            str += String.fromCharCode(parseInt(oct, 8) & 0xff);
+            i += 1 + oct.length;
+          } else if (next === "\r" || next === "\n") {
+            // Line continuation: backslash + EOL is dropped.
+            i += next === "\r" && content[i + 2] === "\n" ? 3 : 2;
+          } else {
+            str += next; // \( \) \\ and unknown escapes map to the character itself
+            i += 2;
+          }
+          continue;
+        }
+        if (c === "(") depth++;
+        else if (c === ")") {
+          depth--;
+          if (depth === 0) {
+            i++;
+            break;
+          }
+        }
+        str += c;
+        i++;
+      }
+      out.push(str);
+    } else if (ch === "<" && content[i + 1] !== "<") {
+      const end = content.indexOf(">", i + 1);
+      if (end === -1) break;
+      const hex = content.slice(i + 1, end).replace(/\s+/g, "");
+      if (/^[0-9a-fA-F]*$/.test(hex)) {
+        let str = "";
+        for (let h = 0; h < hex.length; h += 2) {
+          str += String.fromCharCode(parseInt(hex.substring(h, h + 2).padEnd(2, "0"), 16));
+        }
+        out.push(str);
+      }
+      i = end + 1;
+    } else if (ch === "<") {
+      i += 2; // dictionary "<<" — not a string
+    } else {
+      i++;
+    }
+  }
+  return out;
+}
+
 /**
  * Parses text tokens from a decompressed PDF content stream.
  * Handles BT...ET blocks, (text) Tj, [(t1) 10 (t2)] TJ, and hex string <hex> Tj.
@@ -106,41 +179,10 @@ function parsePdfContentStream(streamContent: string): string {
 
   while ((btMatch = btRegex.exec(streamContent)) !== null) {
     const block = btMatch[1];
-    // Match literal strings in parens (text) or hex strings <hex>
-    const tokenRegex = /\(([^)]*)\)|<([0-9a-fA-F]+)>/g;
-    let tokenMatch: RegExpExecArray | null;
-    const blockWords: string[] = [];
-
-    while ((tokenMatch = tokenRegex.exec(block)) !== null) {
-      if (tokenMatch[1] !== undefined) {
-        // Parenthesized string with escape sequences
-        const unescaped = tokenMatch[1]
-          .replace(/\\([nrtbf()\\])/g, (_, c) => {
-            if (c === "n") return "\n";
-            if (c === "t") return "\t";
-            if (c === "r") return "\r";
-            return c;
-          })
-          .trim();
-        if (unescaped) {
-          blockWords.push(unescaped);
-        }
-      } else if (tokenMatch[2]) {
-        // Hexadecimal encoded string
-        try {
-          const hex = tokenMatch[2];
-          let str = "";
-          for (let i = 0; i < hex.length; i += 2) {
-            str += String.fromCharCode(parseInt(hex.substring(i, i + 2), 16));
-          }
-          if (str.trim()) {
-            blockWords.push(str.trim());
-          }
-        } catch {
-          /* ignore invalid hex */
-        }
-      }
-    }
+    // Literal strings "(…)" (balanced parens, escapes) and hex strings "<…>", in order.
+    const blockWords = scanPdfStrings(block)
+      .map((str) => str.trim())
+      .filter(Boolean);
 
     if (blockWords.length > 0) {
       textSegments.push(blockWords.join(" "));
