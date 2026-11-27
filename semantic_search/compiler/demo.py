@@ -10,8 +10,9 @@ def main() -> None:
         "query": query,
         "tokens": [token.to_dict() for token in result.tokens],
         "ast": result.ast.to_dict(),
-        "ir": result.ir.to_dict(),
-        "optimized_ir": result.optimized_ir.to_dict(),
+        "search_ir": result.search_ir.to_dict(),
+        "optimized_search_ir": result.optimized_search_ir.to_dict(),
+        "plan": result.plan.to_dict(),
     }
     print(json.dumps(output, indent=2))
 
