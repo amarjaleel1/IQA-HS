@@ -1,0 +1,805 @@
+{
+  "description": "Golden outputs shared by frontend/tests/unit/compiler-conformance.test.ts and tests/test_compiler_conformance.py. Spans/columns are UTF-16 = code points because every case is in the Basic Multilingual Plane.",
+  "cases": [
+    {
+      "id": "readme-flagship",
+      "query": "Find Python functions that process CSV files",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "process AND CSV AND files",
+        "filters": "kind=code, symbol=function, language=python"
+      },
+      "optimized": {
+        "predicate": "process AND csv AND files",
+        "filters": "symbol=function, language=python",
+        "semanticText": "process csv files"
+      },
+      "rewrites": [
+        "case-folding",
+        "implied-filter-elimination"
+      ],
+      "websearch": "process csv files"
+    },
+    {
+      "id": "notes-target",
+      "query": "notes about neural networks",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "neural AND networks",
+        "filters": "kind=document"
+      },
+      "optimized": {
+        "predicate": "neural AND networks",
+        "filters": "kind=document",
+        "semanticText": "neural networks"
+      },
+      "rewrites": [],
+      "websearch": "neural networks"
+    },
+    {
+      "id": "explicit-limit",
+      "query": "find code about parsing limit 25",
+      "ok": true,
+      "warnings": [],
+      "limit": 25,
+      "ir": {
+        "predicate": "parsing",
+        "filters": "kind=code"
+      },
+      "optimized": {
+        "predicate": "parsing",
+        "filters": "kind=code",
+        "semanticText": "parsing"
+      },
+      "rewrites": [],
+      "websearch": "parsing"
+    },
+    {
+      "id": "top-n-prefix",
+      "query": "top 5 java classes about authentication",
+      "ok": true,
+      "warnings": [],
+      "limit": 5,
+      "ir": {
+        "predicate": "authentication",
+        "filters": "kind=code, symbol=class, language=java"
+      },
+      "optimized": {
+        "predicate": "authentication",
+        "filters": "symbol=class, language=java",
+        "semanticText": "authentication"
+      },
+      "rewrites": [
+        "implied-filter-elimination"
+      ],
+      "websearch": "authentication"
+    },
+    {
+      "id": "action-word-in-topic",
+      "query": "Find Python functions that get user profiles",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "get AND user AND profiles",
+        "filters": "kind=code, symbol=function, language=python"
+      },
+      "optimized": {
+        "predicate": "get AND user AND profiles",
+        "filters": "symbol=function, language=python",
+        "semanticText": "get user profiles"
+      },
+      "rewrites": [
+        "implied-filter-elimination"
+      ],
+      "websearch": "get user profiles"
+    },
+    {
+      "id": "list-in-topic",
+      "query": "find functions that list users",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "list AND users",
+        "filters": "kind=code, symbol=function"
+      },
+      "optimized": {
+        "predicate": "list AND users",
+        "filters": "symbol=function",
+        "semanticText": "list users"
+      },
+      "rewrites": [
+        "implied-filter-elimination"
+      ],
+      "websearch": "list users"
+    },
+    {
+      "id": "limit-word-in-topic",
+      "query": "find code about rate limit handling",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "rate AND limit AND handling",
+        "filters": "kind=code"
+      },
+      "optimized": {
+        "predicate": "rate AND limit AND handling",
+        "filters": "kind=code",
+        "semanticText": "rate limit handling"
+      },
+      "rewrites": [],
+      "websearch": "rate limit handling"
+    },
+    {
+      "id": "target-word-in-topic",
+      "query": "find functions that create class instances",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "create AND class AND instances",
+        "filters": "kind=code, symbol=function"
+      },
+      "optimized": {
+        "predicate": "create AND class AND instances",
+        "filters": "symbol=function",
+        "semanticText": "create class instances"
+      },
+      "rewrites": [
+        "implied-filter-elimination"
+      ],
+      "websearch": "create class instances"
+    },
+    {
+      "id": "phrase",
+      "query": "find notes about \"neural networks\"",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "\"neural networks\"",
+        "filters": "kind=document"
+      },
+      "optimized": {
+        "predicate": "\"neural networks\"",
+        "filters": "kind=document",
+        "semanticText": "neural networks"
+      },
+      "rewrites": [],
+      "websearch": "\"neural networks\""
+    },
+    {
+      "id": "phrase-and-word",
+      "query": "find notes about \"neural networks\" training",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "\"neural networks\" AND training",
+        "filters": "kind=document"
+      },
+      "optimized": {
+        "predicate": "\"neural networks\" AND training",
+        "filters": "kind=document",
+        "semanticText": "neural networks training"
+      },
+      "rewrites": [],
+      "websearch": "\"neural networks\" training"
+    },
+    {
+      "id": "or-alternatives",
+      "query": "find code that parses csv OR json",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "parses AND (csv OR json)",
+        "filters": "kind=code"
+      },
+      "optimized": {
+        "predicate": "parses AND (csv OR json)",
+        "filters": "kind=code",
+        "semanticText": "parses csv json"
+      },
+      "rewrites": [],
+      "websearch": "parses csv or json"
+    },
+    {
+      "id": "negation-minus",
+      "query": "find notes about vector retrieval -faiss",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "vector AND retrieval AND NOT faiss",
+        "filters": "kind=document"
+      },
+      "optimized": {
+        "predicate": "vector AND retrieval AND NOT faiss",
+        "filters": "kind=document",
+        "semanticText": "vector retrieval"
+      },
+      "rewrites": [],
+      "websearch": "vector retrieval -faiss"
+    },
+    {
+      "id": "negation-not",
+      "query": "find code about sockets NOT blocking",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "sockets AND NOT blocking",
+        "filters": "kind=code"
+      },
+      "optimized": {
+        "predicate": "sockets AND NOT blocking",
+        "filters": "kind=code",
+        "semanticText": "sockets"
+      },
+      "rewrites": [],
+      "websearch": "sockets -blocking"
+    },
+    {
+      "id": "double-negation",
+      "query": "parser NOT NOT tokens",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "parser AND NOT NOT tokens",
+        "filters": "∅"
+      },
+      "optimized": {
+        "predicate": "parser AND tokens",
+        "filters": "∅",
+        "semanticText": "parser tokens"
+      },
+      "rewrites": [
+        "double-negation"
+      ],
+      "websearch": "parser tokens"
+    },
+    {
+      "id": "field-filters",
+      "query": "lang:python symbol:class serializer",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "serializer",
+        "filters": "language=python, symbol=class"
+      },
+      "optimized": {
+        "predicate": "serializer",
+        "filters": "language=python, symbol=class",
+        "semanticText": "serializer"
+      },
+      "rewrites": [],
+      "websearch": "serializer"
+    },
+    {
+      "id": "field-alias-and-value-alias",
+      "query": "language:py symbol:methods ext:.py parse",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "parse",
+        "filters": "language=python, symbol=function, type=py"
+      },
+      "optimized": {
+        "predicate": "parse",
+        "filters": "language=python, symbol=function, type=py",
+        "semanticText": "parse"
+      },
+      "rewrites": [],
+      "websearch": "parse"
+    },
+    {
+      "id": "type-filter",
+      "query": "type:pdf requirements specification",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "requirements AND specification",
+        "filters": "type=pdf"
+      },
+      "optimized": {
+        "predicate": "requirements AND specification",
+        "filters": "type=pdf",
+        "semanticText": "requirements specification"
+      },
+      "rewrites": [],
+      "websearch": "requirements specification"
+    },
+    {
+      "id": "duplicate-filters-and-terms",
+      "query": "python functions lang:python csv csv OR json csv",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "csv AND (csv OR json) AND csv",
+        "filters": "kind=code, symbol=function, language=python, language=python"
+      },
+      "optimized": {
+        "predicate": "csv",
+        "filters": "symbol=function, language=python",
+        "semanticText": "csv"
+      },
+      "rewrites": [
+        "idempotence",
+        "absorption",
+        "duplicate-filter-elimination",
+        "implied-filter-elimination"
+      ],
+      "websearch": "csv"
+    },
+    {
+      "id": "case-folding",
+      "query": "Parse CSV parse",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "Parse AND CSV AND parse",
+        "filters": "∅"
+      },
+      "optimized": {
+        "predicate": "parse AND csv",
+        "filters": "∅",
+        "semanticText": "parse csv"
+      },
+      "rewrites": [
+        "case-folding",
+        "idempotence"
+      ],
+      "websearch": "parse csv"
+    },
+    {
+      "id": "numbers",
+      "query": "find code for error 404 handler",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "error AND 404 AND handler",
+        "filters": "kind=code"
+      },
+      "optimized": {
+        "predicate": "error AND 404 AND handler",
+        "filters": "kind=code",
+        "semanticText": "error 404 handler"
+      },
+      "rewrites": [],
+      "websearch": "error 404 handler"
+    },
+    {
+      "id": "digit-led-word",
+      "query": "find code for 2fa login",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "2fa AND login",
+        "filters": "kind=code"
+      },
+      "optimized": {
+        "predicate": "2fa AND login",
+        "filters": "kind=code",
+        "semanticText": "2fa login"
+      },
+      "rewrites": [],
+      "websearch": "2fa login"
+    },
+    {
+      "id": "accented",
+      "query": "find notes about naïve bayes",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "naïve AND bayes",
+        "filters": "kind=document"
+      },
+      "optimized": {
+        "predicate": "naïve AND bayes",
+        "filters": "kind=document",
+        "semanticText": "naïve bayes"
+      },
+      "rewrites": [],
+      "websearch": "naïve bayes"
+    },
+    {
+      "id": "non-latin",
+      "query": "find notes about 日本語 検索",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "日本語 AND 検索",
+        "filters": "kind=document"
+      },
+      "optimized": {
+        "predicate": "日本語 AND 検索",
+        "filters": "kind=document",
+        "semanticText": "日本語 検索"
+      },
+      "rewrites": [],
+      "websearch": "日本語 検索"
+    },
+    {
+      "id": "hyphen-and-dot-words",
+      "query": "state-of-the-art node.js parsers.",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "state-of-the-art AND node.js AND parsers",
+        "filters": "∅"
+      },
+      "optimized": {
+        "predicate": "state-of-the-art AND node.js AND parsers",
+        "filters": "∅",
+        "semanticText": "state-of-the-art node.js parsers"
+      },
+      "rewrites": [],
+      "websearch": "state-of-the-art node.js parsers"
+    },
+    {
+      "id": "files-generic",
+      "query": "find files about invoices",
+      "ok": true,
+      "warnings": [
+        "S012@1:6"
+      ],
+      "limit": 10,
+      "ir": {
+        "predicate": "invoices",
+        "filters": "∅"
+      },
+      "optimized": {
+        "predicate": "invoices",
+        "filters": "∅",
+        "semanticText": "invoices"
+      },
+      "rewrites": [],
+      "websearch": "invoices"
+    },
+    {
+      "id": "contradiction",
+      "query": "csv NOT csv",
+      "ok": true,
+      "warnings": [
+        "O001@1:1"
+      ],
+      "limit": 10,
+      "ir": {
+        "predicate": "csv AND NOT csv",
+        "filters": "∅"
+      },
+      "optimized": {
+        "predicate": "csv AND NOT csv",
+        "filters": "∅",
+        "semanticText": "csv"
+      },
+      "rewrites": [],
+      "websearch": "csv -csv"
+    },
+    {
+      "id": "empty",
+      "query": "",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S009@1:1"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "whitespace-only",
+      "query": "   \t ",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S009@1:1"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "no-terms",
+      "query": "find Python functions",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S009@1:1"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "only-negation",
+      "query": "-excel",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S010@1:1"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "or-missing-right",
+      "query": "csv OR",
+      "ok": false,
+      "failedStage": "parser",
+      "errors": [
+        "P001@1:5"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "or-missing-left",
+      "query": "OR csv",
+      "ok": false,
+      "failedStage": "parser",
+      "errors": [
+        "P001@1:1"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "not-without-term",
+      "query": "csv NOT",
+      "ok": false,
+      "failedStage": "parser",
+      "errors": [
+        "P002@1:5"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "parentheses",
+      "query": "(csv OR json) parser",
+      "ok": false,
+      "failedStage": "parser",
+      "errors": [
+        "P004@1:1",
+        "P004@1:13"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "unterminated-phrase",
+      "query": "find \"neural networks",
+      "ok": false,
+      "failedStage": "lexer",
+      "errors": [
+        "L002@1:6"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "empty-phrase",
+      "query": "find \"\" parser",
+      "ok": false,
+      "failedStage": "lexer",
+      "errors": [
+        "L003@1:6"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "control-character",
+      "query": "find notes \u0007 about x",
+      "ok": false,
+      "failedStage": "lexer",
+      "errors": [
+        "L001@1:12"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "nul-in-phrase",
+      "query": "find notes \"a\u0000b\"",
+      "ok": false,
+      "failedStage": "lexer",
+      "errors": [
+        "L001@1:14"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "unknown-field",
+      "query": "author:smith parser",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S001@1:1"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "invalid-value",
+      "query": "lang:ruby parser",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S002@1:6"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "missing-filter-value",
+      "query": "lang: ",
+      "ok": false,
+      "failedStage": "parser",
+      "errors": [
+        "P003@1:1"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "language-document-conflict",
+      "query": "find Python documents about indexing",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S004@1:6"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "conflicting-languages",
+      "query": "lang:python lang:java parser",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S004@1:13"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "type-kind-conflict",
+      "query": "type:pdf kind:code parser",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S004@1:1"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "type-language-conflict",
+      "query": "type:py lang:java parser",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S004@1:1"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "target-conflict",
+      "query": "find documents and functions about indexing",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S004@1:20"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "duplicate-limit",
+      "query": "find code about csv limit 5 limit 7",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S007@1:29"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "limit-out-of-range",
+      "query": "find notes about indexing limit 101",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S008@1:27"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "limit-zero",
+      "query": "csv limit 0",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S008@1:5"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "negated-or-operand",
+      "query": "csv OR -json",
+      "ok": false,
+      "failedStage": "semantic",
+      "errors": [
+        "S011@1:8"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "and-keyword",
+      "query": "csv and json",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "csv AND json",
+        "filters": "∅"
+      },
+      "optimized": {
+        "predicate": "csv AND json",
+        "filters": "∅",
+        "semanticText": "csv json"
+      },
+      "rewrites": [],
+      "websearch": "csv json"
+    },
+    {
+      "id": "dangling-and",
+      "query": "csv and",
+      "ok": false,
+      "failedStage": "parser",
+      "errors": [
+        "P005@1:5"
+      ],
+      "warnings": []
+    },
+    {
+      "id": "unexpected-character",
+      "query": "csv @ json",
+      "ok": true,
+      "warnings": [
+        "L004@1:5"
+      ],
+      "limit": 10,
+      "ir": {
+        "predicate": "csv AND json",
+        "filters": "∅"
+      },
+      "optimized": {
+        "predicate": "csv AND json",
+        "filters": "∅",
+        "semanticText": "csv json"
+      },
+      "rewrites": [],
+      "websearch": "csv json"
+    },
+    {
+      "id": "multiline",
+      "query": "find notes\nabout\tindexing",
+      "ok": true,
+      "warnings": [],
+      "limit": 10,
+      "ir": {
+        "predicate": "indexing",
+        "filters": "kind=document"
+      },
+      "optimized": {
+        "predicate": "indexing",
+        "filters": "kind=document",
+        "semanticText": "indexing"
+      },
+      "rewrites": [],
+      "websearch": "indexing"
+    }
+  ]
+}
