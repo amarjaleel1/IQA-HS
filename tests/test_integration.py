@@ -86,8 +86,9 @@ class CoreIntegrationTests(unittest.TestCase):
 
         result = json.loads(output.getvalue())
         self.assertEqual(status, 0)
-        self.assertEqual(result["ast"]["target"], "function")
-        self.assertEqual(result["optimized_ir"]["filters"]["language"], "python")
+        self.assertEqual(result["ast"]["targets"][0]["value"], "function")
+        self.assertEqual(result["plan"]["filters"]["language"], "python")
+        self.assertEqual([stage for stage in ("tokens", "ast", "search_ir", "optimized_search_ir", "plan") if stage in result], ["tokens", "ast", "search_ir", "optimized_search_ir", "plan"])
 
 
 if __name__ == "__main__":
