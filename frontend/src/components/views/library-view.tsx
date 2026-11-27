@@ -39,11 +39,13 @@ export function LibraryView({
   const list = files ?? [];
 
   // Cancel a pending delete confirmation if the file disappears or the user waits.
+  // Never auto-cancel while that deletion is in flight (it used to re-enable the button
+  // mid-delete and allow a duplicate request).
   useEffect(() => {
-    if (!confirmingId) return;
+    if (!confirmingId || deletingId === confirmingId) return;
     const t = setTimeout(() => setConfirmingId(null), 6000);
     return () => clearTimeout(t);
-  }, [confirmingId]);
+  }, [confirmingId, deletingId]);
 
   const confirmDelete = async (id: string) => {
     setDeletingId(id);
@@ -67,6 +69,7 @@ export function LibraryView({
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
+    if (uploading) return; // same lock as the file picker: one upload batch at a time
     const droppedFiles = Array.from(e.dataTransfer.files);
     if (droppedFiles.length > 0) {
       setUploading(true);
@@ -285,7 +288,7 @@ export function LibraryView({
 
       {/* Files Table Card */}
       <div className="surface-card" style={{ padding: 0, overflow: "hidden" }}>
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0} role="region" aria-label="Indexed files (scrollable)">
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, textAlign: "left" }} data-testid="files-table">
             <caption className="sr-only">Indexed files</caption>
             <thead>
@@ -344,7 +347,7 @@ export function LibraryView({
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                           <Icon
                             size={18}
-                            style={{ color: isCode ? "#60a5fa" : "#fb7185", flexShrink: 0 }}
+                            style={{ color: "var(--text-muted)", flexShrink: 0 }}
                           />
                           <span style={{ fontWeight: 600, color: "var(--text-main)" }}>
                             {file.name}

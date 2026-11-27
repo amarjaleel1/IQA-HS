@@ -157,14 +157,19 @@ export function HistoryView({
                   <span style={{ fontSize: 15, fontWeight: 700, color: "var(--text-main)", overflowWrap: "anywhere" }}>
                     &quot;{item.query}&quot;
                   </span>
-                  <span className="badge badge-hybrid" style={{ fontSize: 10 }}>
+                  <span className={`badge badge-${item.mode}`} style={{ fontSize: 10 }}>
                     {item.mode.toUpperCase()}
                   </span>
                 </div>
 
                 <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "2px 12px", fontSize: 12, color: "var(--text-muted)" }}>
-                  <span>Top Match: <strong style={{ color: "var(--text-main)" }}>{item.topResultTitle || "Matched"}</strong></span>
-                  <span>•</span>
+                  {/* Only show a top match the backend actually recorded (0-hit searches have none). */}
+                  {item.topResultTitle && item.resultsCount > 0 && (
+                    <>
+                      <span>Top Match: <strong style={{ color: "var(--text-main)" }}>{item.topResultTitle}</strong></span>
+                      <span>•</span>
+                    </>
+                  )}
                   <span>Hits: <strong style={{ color: "var(--accent-text)" }}>{item.resultsCount}</strong></span>
                   <span>•</span>
                   <span style={{ fontFamily: "var(--font-mono)" }}>Latency: {item.latencyMs} ms</span>

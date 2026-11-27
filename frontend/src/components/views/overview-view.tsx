@@ -1,27 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  Code2,
-  FileCode2,
-  FileText,
-  History,
-  Layers,
-  Search,
-  Sparkles,
-  Terminal,
-  Zap,
-} from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import type { IndexedFile, SearchHistoryEntry } from "@/types/search";
 import type { AnalyticsResponse } from "@/lib/api-client";
-import type { NavItem } from "../shell/sidebar";
+import { compile, printFilters, printPredicate } from "@/lib/compiler";
 import { sampleQueries } from "@/data/example-queries";
+import evaluation from "@/data/evaluation-results.json";
+import type { NavItem } from "../shell/sidebar";
 
 interface OverviewViewProps {
-  /** `null` for any of these means the backend has not provided it (shown as "–", never invented). */
   metrics: AnalyticsResponse | null;
   files: IndexedFile[] | null;
   recentHistory: SearchHistoryEntry[] | null;
@@ -29,431 +17,220 @@ interface OverviewViewProps {
   onExecuteSearch: (query: string) => void;
 }
 
-export function OverviewView({
-  metrics,
-  files,
-  recentHistory,
-  onNavigate,
-  onExecuteSearch,
-}: OverviewViewProps) {
-  const [searchInput, setSearchInput] = useState("");
+/** The demonstration path through the application, in order. */
+const JOURNEY: Array<{ step: string; title: string; body: string; view: NavItem; action: string }> = [
+  {
+    step: "01",
+    title: "Write a query",
+    body: "Natural language, quoted phrases, OR, NOT, and field filters such as lang:python or type:pdf.",
+    view: "workbench",
+    action: "Open the workbench",
+  },
+  {
+    step: "02",
+    title: "Lex and parse it",
+    body: "Tokens with line and column, then an abstract syntax tree from a recursive-descent parser for a documented EBNF grammar.",
+    view: "workbench",
+    action: "Inspect tokens and AST",
+  },
+  {
+    step: "03",
+    title: "Check its meaning",
+    body: "Semantic analysis resolves keywords into typed constraints and rejects contradictions with located diagnostics.",
+    view: "workbench",
+    action: "See diagnostics",
+  },
+  {
+    step: "04",
+    title: "Lower and optimise",
+    body: "A boolean IR is simplified by case folding, idempotence, absorption and implied-filter elimination.",
+    view: "workbench",
+    action: "Compare before and after",
+  },
+  {
+    step: "05",
+    title: "Execute",
+    body: "Code generation produces the exact arguments of one PostgreSQL function that runs full-text and vector search.",
+    view: "search",
+    action: "Run a search",
+  },
+  {
+    step: "06",
+    title: "Explain the ranking",
+    body: "Each result shows its keyword rank, vector rank, raw scores and the Reciprocal Rank Fusion arithmetic.",
+    view: "search",
+    action: "Open “Why this rank?”",
+  },
+  {
+    step: "07",
+    title: "Measure quality",
+    body: "Precision@5 and MRR for keyword, semantic and hybrid retrieval on a labelled benchmark.",
+    view: "evaluation",
+    action: "Open the Evaluation Lab",
+  },
+];
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchInput.trim()) {
-      onExecuteSearch(searchInput.trim());
-    }
-  };
-
-  const dash = "–";
-  const codeFilesCount = files ? files.filter((f) => f.kind === "code").length : null;
-  const docFilesCount = files ? files.filter((f) => f.kind === "document").length : null;
-  const totalChunksCount = files ? files.reduce((acc, f) => acc + f.chunks, 0) : null;
-  const hasLatency = !!metrics && metrics.totalSearches > 0;
+export function OverviewView({ metrics, files, recentHistory, onNavigate, onExecuteSearch }: OverviewViewProps) {
+  const [draft, setDraft] = useState(sampleQueries[0]);
+  const preview = useMemo(() => compile(draft), [draft]);
+  const hybrid = evaluation.summary.find((s) => s.id === "hybrid");
+  const semantic = evaluation.summary.find((s) => s.id === "semantic");
+  const lexical = evaluation.summary.find((s) => s.id === "lexical");
 
   return (
-    <div className="page-container">
-      {/* Welcome Banner */}
-      <div
-        className="surface-card"
-        style={{
-          background: "linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(14, 165, 233, 0.05) 100%), var(--bg-card)",
-          borderColor: "var(--border-active)",
-          marginBottom: 28,
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
-        <div style={{ maxWidth: 760 }}>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "4px 10px",
-              borderRadius: 9999,
-              background: "rgba(99, 102, 241, 0.18)",
-              color: "#a5b4fc",
-              fontSize: 11.5,
-              fontWeight: 600,
-              marginBottom: 12,
-              border: "1px solid rgba(99, 102, 241, 0.3)",
-            }}
-          >
-            <Sparkles size={13} />
-            <span>Compiler-Engine Hybrid Information Retrieval</span>
-          </div>
+    <div className="page-container ov">
+      <header className="ov-hero">
+        <p className="eyebrow">Compiler Construction · Information Retrieval</p>
+        <h1 className="ov-title">A query compiler in front of a hybrid search engine.</h1>
+        <p className="page-lede">
+          Search boxes usually pass raw text to a database. Here every query is compiled first: it is tokenised, parsed
+          against a grammar, checked, lowered to an intermediate representation, optimised, and translated into one
+          parameterised call that combines keyword and semantic retrieval. Users get precise filters, boolean operators and
+          error messages that point at the mistake; the engine gets a smaller, cleaner request.
+        </p>
+      </header>
 
-          <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.7px", marginBottom: 8, color: "var(--text-main)" }}>
-            Intelligent Query Analyzer & Search System
-          </h1>
-
-          <p style={{ fontSize: 14, color: "var(--text-muted)", lineHeight: 1.6, marginBottom: 20 }}>
-            Unified retrieval workspace orchestrating 7 compiler construction phases—from Lexer,
-            Syntax AST, and Semantic Analysis to IR Optimization, SQLite FTS5 BM25, and FAISS
-            vector similarity fused with Reciprocal Rank Fusion (RRF).
-          </p>
-
-          {/* Quick Search Form */}
-          <form onSubmit={handleSearchSubmit} className="search-input-box" style={{ maxWidth: 680, flexWrap: "wrap" }}>
-            <Search size={18} style={{ color: "var(--accent-text)", flexShrink: 0 }} />
-            <input
-              type="text"
-              aria-label="Search query"
-              className="search-main-input"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Ask anything across documents & code (e.g. 'Find Python functions that process CSV files')..."
-              style={{ minWidth: "min(100%, 160px)" }}
-            />
-            <button type="submit" className="btn-primary" style={{ padding: "8px 18px", flexShrink: 0 }} disabled={!searchInput.trim()}>
-              <span>Search</span>
-              <ArrowRight size={14} />
-            </button>
-          </form>
-
-          {/* Prompt Chips */}
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 14 }}>
-            <span style={{ fontSize: 11.5, color: "var(--text-faint)", fontWeight: 600 }}>Try queries:</span>
-            {sampleQueries.slice(0, 3).map((query) => (
-              <button
-                key={query}
-                type="button"
-                onClick={() => onExecuteSearch(query)}
-                style={{
-                  background: "var(--bg-card-subtle)",
-                  border: "1px solid var(--border-card)",
-                  borderRadius: 9999,
-                  padding: "4px 11px",
-                  fontSize: 11.5,
-                  color: "var(--text-muted)",
-                  cursor: "pointer",
-                  transition: "all 0.15s ease",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = "var(--text-main)";
-                  e.currentTarget.style.borderColor = "var(--accent-primary)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = "var(--text-muted)";
-                  e.currentTarget.style.borderColor = "var(--border-card)";
-                }}
-              >
-                {query}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* KPI Metrics Cards */}
-      <div className="grid-metrics">
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">Indexed Documents</span>
-            <div className="metric-icon-wrap" style={{ background: "rgba(239, 68, 68, 0.12)", color: "#f87171" }}>
-              <FileText size={16} />
-            </div>
-          </div>
-          <div className="metric-value">{docFilesCount ?? dash}</div>
-          <div className="metric-trend" style={{ color: "var(--text-muted)" }}>
-            <span>PDF, DOCX, TXT formats</span>
-          </div>
-        </div>
-
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">Source-Code Files</span>
-            <div className="metric-icon-wrap" style={{ background: "rgba(59, 130, 246, 0.12)", color: "#60a5fa" }}>
-              <Code2 size={16} />
-            </div>
-          </div>
-          <div className="metric-value">{codeFilesCount ?? dash}</div>
-          <div className="metric-trend" style={{ color: "var(--text-muted)" }}>
-            <span>Python, Java, JavaScript AST</span>
-          </div>
-        </div>
-
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">Search Index Chunks</span>
-            <div className="metric-icon-wrap" style={{ background: "rgba(16, 185, 129, 0.12)", color: "#34d399" }}>
-              <Layers size={16} />
-            </div>
-          </div>
-          <div className="metric-value">{totalChunksCount ?? dash}</div>
-          <div className="metric-trend">
-            <CheckCircle2 size={12} aria-hidden="true" />
-            <span>Across indexed files</span>
-          </div>
-        </div>
-
-        <div className="metric-card">
-          <div className="metric-header">
-            <span className="metric-label">Avg server time per search</span>
-            <div className="metric-icon-wrap" style={{ background: "rgba(245, 158, 11, 0.12)", color: "#fbbf24" }}>
-              <Zap size={16} />
-            </div>
-          </div>
-          <div className="metric-value">{hasLatency ? `${metrics!.avgLatencyMs} ms` : dash}</div>
-          <div className="metric-trend" style={{ color: "var(--text-muted)" }}>
-            <span>{hasLatency ? `Over ${metrics!.totalSearches} searches` : "No searches recorded yet"}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Two Column Layout: System Architecture & Recent Search Activity */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 20, marginBottom: 28 }}>
-        {/* System Processing Pipeline Card */}
-        <div className="surface-card">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Terminal size={17} style={{ color: "var(--accent-text)" }} />
-              <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--text-main)" }}>
-                Compiler Pipeline Engine
-              </h2>
-            </div>
-            <button
-              onClick={() => onNavigate("pipeline")}
-              style={{
-                fontSize: 12,
-                color: "var(--accent-text)",
-                background: "transparent",
-                border: "none",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: 4,
-                fontWeight: 600,
-              }}
-            >
-              <span>Interactive Pipeline</span>
-              <ArrowRight size={13} />
-            </button>
-          </div>
-
-          <p style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 16, lineHeight: 1.5 }}>
-            Natural language queries undergo syntactic tokenization, grammar parsing, semantic symbol validation, and intermediate representation (IR) optimization before hybrid dispatch.
-          </p>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {[
-              { stage: "1. Lexical Analysis", status: "Compiler", desc: "Transforms text into typed tokens (ACTION, TARGET, LANGUAGE)" },
-              { stage: "2. Syntax & AST Generation", status: "Compiler", desc: "Constructs immutable QueryAST dataclass" },
-              { stage: "3. Semantic Analysis", status: "Compiler", desc: "Validates vocab, target-language compatibility" },
-              { stage: "4. Intermediate Representation", status: "Compiler", desc: "Emits QueryIR(op='HYBRID_SEARCH', filters, rrf)" },
-              { stage: "5. Hybrid Search Dispatch", status: "Retrieval", desc: "Dual FTS5 BM25 + FAISS Vector embeddings fused" },
-            ].map((s, idx) => (
-              <div
-                key={idx}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  flexWrap: "wrap",
-                  gap: 8,
-                  padding: "9px 12px",
-                  background: "var(--bg-card-subtle)",
-                  borderRadius: "var(--radius-sm)",
-                  border: "1px solid var(--border-subtle)",
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-main)", overflowWrap: "anywhere" }}>{s.stage}</div>
-                  <div style={{ fontSize: 11, color: "var(--text-muted)", overflowWrap: "anywhere" }}>{s.desc}</div>
-                </div>
-                <span
-                  style={{
-                    fontSize: 10,
-                    fontWeight: 700,
-                    padding: "2px 7px",
-                    borderRadius: 9999,
-                    background: "var(--accent-subtle)",
-                    color: "var(--accent-text)",
-                  }}
-                >
-                  {s.status}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Recent Search Activity */}
-        <div className="surface-card">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <History size={17} style={{ color: "var(--info)" }} />
-              <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--text-main)" }}>
-                Recent Search Activity
-              </h2>
-            </div>
-            <button
-              onClick={() => onNavigate("history")}
-              style={{
-                fontSize: 12,
-                color: "var(--accent-text)",
-                background: "transparent",
-                border: "none",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: 4,
-                fontWeight: 600,
-              }}
-            >
-              <span>Full History</span>
-              <ArrowRight size={13} />
-            </button>
-          </div>
-
-          {!recentHistory ? (
-            <p style={{ fontSize: 13, color: "var(--text-muted)" }}>History unavailable (backend not reachable).</p>
-          ) : recentHistory.length === 0 ? (
-            <p style={{ fontSize: 13, color: "var(--text-muted)" }} data-testid="overview-no-history">
-              No searches yet. Run one above and it will appear here.
-            </p>
-          ) : null}
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {(recentHistory ?? []).slice(0, 4).map((entry) => (
-              <button
-                type="button"
-                key={entry.id}
-                onClick={() => onExecuteSearch(entry.query)}
-                title="Run this search again"
-                style={{
-                  width: "100%",
-                  textAlign: "left",
-                  font: "inherit",
-                  padding: "10px 12px",
-                  borderRadius: "var(--radius-sm)",
-                  background: "var(--bg-card-subtle)",
-                  border: "1px solid var(--border-subtle)",
-                  cursor: "pointer",
-                  transition: "all 0.15s ease",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = "var(--border-active)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = "var(--border-subtle)";
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6, marginBottom: 4 }}>
-                  <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--text-main)", overflowWrap: "anywhere" }}>
-                    {entry.query}
-                  </span>
-                  <span className="badge badge-hybrid" style={{ fontSize: 10 }}>
-                    {entry.mode}
-                  </span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6, fontSize: 11, color: "var(--text-muted)" }}>
-                  <span style={{ overflowWrap: "anywhere" }}>{entry.topResultTitle || "Search completed"}</span>
-                  <span style={{ fontFamily: "var(--font-mono)" }}>
-                    {entry.latencyMs} ms · {entry.resultsCount} hits
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Recently Uploaded & Indexed Files */}
-      <div className="surface-card">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <BookOpen size={17} style={{ color: "var(--accent-text)" }} />
-            <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--text-main)" }}>
-              Recently Indexed Knowledge Base
-            </h2>
-          </div>
-          <button
-            onClick={() => onNavigate("library")}
-            style={{
-              fontSize: 12,
-              color: "var(--accent-text)",
-              background: "transparent",
-              border: "none",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: 4,
-              fontWeight: 600,
-            }}
-          >
-            <span>Manage Library</span>
-            <ArrowRight size={13} />
+      <section className="ov-try wb-card" aria-label="Try the compiler">
+        <label className="wb-label" htmlFor="ov-query">
+          Try it: compiled as you type
+        </label>
+        <form
+          className="ov-try-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (preview.ok) onExecuteSearch(draft);
+          }}
+        >
+          <input id="ov-query" className="wb-input" value={draft} onChange={(e) => setDraft(e.target.value)} spellCheck={false} />
+          <button type="submit" className="btn-primary" disabled={!preview.ok}>
+            Search <ArrowRight size={14} aria-hidden="true" />
           </button>
+        </form>
+        <div className="ov-examples" role="group" aria-label="Example queries">
+          {sampleQueries.map((q) => (
+            <button key={q} type="button" className="chip" aria-pressed={draft === q} onClick={() => setDraft(q)}>
+              {q}
+            </button>
+          ))}
         </div>
+        <dl className="ov-compiled" data-testid="overview-compiled">
+          {preview.ok ? (
+            <>
+              <dt>Predicate</dt>
+              <dd className="mono">{printPredicate(preview.optimizedIr!.predicate)}</dd>
+              <dt>Filters</dt>
+              <dd className="mono">{printFilters(preview.optimizedIr!)}</dd>
+              <dt>Database call</dt>
+              <dd className="mono">hybrid_search_rrf(query_text =&gt; {JSON.stringify(preview.output!.args.query_text)}, …)</dd>
+            </>
+          ) : (
+            <>
+              <dt>Error</dt>
+              <dd>
+                {preview.diagnostics
+                  .filter((d) => d.severity === "error")
+                  .map((d) => `${d.code} (col ${d.column}): ${d.message}`)
+                  .join(" · ")}
+              </dd>
+            </>
+          )}
+        </dl>
+      </section>
 
-        <div className="table-scroll">
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, textAlign: "left" }}>
-            <caption className="sr-only">Most recently indexed files</caption>
+      <section aria-labelledby="ov-journey">
+        <h2 id="ov-journey" className="section-title">
+          Demonstration path
+        </h2>
+        <ol className="ov-journey">
+          {JOURNEY.map((j) => (
+            <li key={j.step}>
+              <span className="ov-step mono">{j.step}</span>
+              <div>
+                <h3>{j.title}</h3>
+                <p>{j.body}</p>
+                <button type="button" className="link-btn" onClick={() => onNavigate(j.view)}>
+                  {j.action} <ArrowRight size={12} aria-hidden="true" />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="ov-facts" aria-label="Current state">
+        <div className="ev-stat">
+          <span className="eyebrow">Your index</span>
+          <span className="ev-stat-value">{files === null ? "—" : files.length}</span>
+          <span className="wb-muted">
+            {files === null ? "Supabase unavailable" : `files · ${metrics ? metrics.totalChunks : "—"} chunks`}
+          </span>
+        </div>
+        <div className="ev-stat">
+          <span className="eyebrow">Your searches</span>
+          <span className="ev-stat-value">{metrics ? metrics.totalSearches : "—"}</span>
+          <span className="wb-muted">{metrics ? `avg ${metrics.avgLatencyMs} ms` : "Supabase unavailable"}</span>
+        </div>
+        <div className="ev-stat">
+          <span className="eyebrow">Benchmark MRR</span>
+          <span className="ev-stat-value">{hybrid ? hybrid.mrr.toFixed(3) : "—"}</span>
+          <span className="wb-muted">
+            hybrid · semantic {semantic?.mrr.toFixed(3)} · keyword {lexical?.mrr.toFixed(3)} · {evaluation.queries} queries
+          </span>
+        </div>
+      </section>
+
+      {files && files.length > 0 && (
+        <section className="wb-card" aria-labelledby="ov-files">
+          <div className="section-head">
+            <h2 id="ov-files" className="section-title">
+              Recently indexed
+            </h2>
+            <button type="button" className="link-btn" onClick={() => onNavigate("library")}>
+              Library <ArrowRight size={12} aria-hidden="true" />
+            </button>
+          </div>
+          <table className="data-table">
             <thead>
-              <tr style={{ borderBottom: "1px solid var(--border-subtle)", color: "var(--text-faint)", fontSize: 11, textTransform: "uppercase" }}>
-                <th scope="col" style={{ padding: "8px 12px" }}>File Name</th>
-                <th scope="col" style={{ padding: "8px 12px" }}>Type</th>
-                <th scope="col" style={{ padding: "8px 12px" }}>Size</th>
-                <th scope="col" style={{ padding: "8px 12px" }}>Chunks</th>
-                <th scope="col" style={{ padding: "8px 12px" }}>Status</th>
-                <th scope="col" style={{ padding: "8px 12px" }}>Indexed</th>
+              <tr>
+                <th>File</th>
+                <th>Type</th>
+                <th className="num">Chunks</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
-              {!files || files.length === 0 ? (
-                <tr>
-                  <td colSpan={6} style={{ padding: "28px 12px", textAlign: "center", color: "var(--text-muted)" }} data-testid="overview-no-files">
-                    {files ? "No files indexed yet. Upload some in the Document Library." : "File list unavailable (backend not reachable)."}
-                  </td>
+              {files.slice(0, 5).map((f) => (
+                <tr key={f.id}>
+                  <td className="mono">{f.name}</td>
+                  <td>{f.type}</td>
+                  <td className="num">{f.chunks}</td>
+                  <td>{f.status}</td>
                 </tr>
-              ) : null}
-              {(files ?? []).slice(0, 5).map((f) => {
-                const isCode = f.kind === "code";
-                const Icon = isCode ? FileCode2 : FileText;
-                return (
-                  <tr
-                    key={f.id}
-                    style={{
-                      borderBottom: "1px solid var(--border-subtle)",
-                      transition: "background 0.15s ease",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = "var(--bg-card-hover)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = "transparent";
-                    }}
-                  >
-                    <td style={{ padding: "10px 12px", display: "flex", alignItems: "center", gap: 8 }}>
-                      <Icon size={16} style={{ color: isCode ? "#60a5fa" : "#fb7185", flexShrink: 0 }} />
-                      <span style={{ fontWeight: 600, color: "var(--text-main)" }}>{f.name}</span>
-                    </td>
-                    <td style={{ padding: "10px 12px" }}>
-                      <span className={`badge badge-${isCode ? "code" : "doc"}-${f.type.toLowerCase()}`}>
-                        {f.type}
-                      </span>
-                    </td>
-                    <td style={{ padding: "10px 12px", color: "var(--text-muted)" }}>{f.size}</td>
-                    <td style={{ padding: "10px 12px", color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
-                      {f.chunks}
-                    </td>
-                    <td style={{ padding: "10px 12px" }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--success)", fontSize: 11.5 }}>
-                        <span className="status-dot" aria-hidden="true" style={{ width: 6, height: 6 }} />
-                        {f.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: "10px 12px", color: "var(--text-muted)", fontSize: 11.5 }}>
-                      {f.updated}
-                    </td>
-                  </tr>
-                );
-              })}
+              ))}
             </tbody>
           </table>
-        </div>
-      </div>
+        </section>
+      )}
+
+      {recentHistory && recentHistory.length > 0 && (
+        <section className="wb-card" aria-labelledby="ov-history">
+          <h2 id="ov-history" className="section-title">
+            Recent searches
+          </h2>
+          <ul className="ov-history">
+            {recentHistory.slice(0, 5).map((h) => (
+              <li key={h.id}>
+                <button type="button" className="link-btn" onClick={() => onExecuteSearch(h.query)}>
+                  {h.query}
+                </button>
+                <span className="wb-muted mono">
+                  {h.mode} · {h.resultsCount} hits · {h.latencyMs} ms
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

@@ -91,8 +91,8 @@ export function SettingsView({
                     padding: "6px 12px",
                     borderRadius: 5,
                     border: "none",
-                    background: settings.theme === "dark" ? "var(--accent-primary)" : "transparent",
-                    color: settings.theme === "dark" ? "#fff" : "var(--text-muted)",
+                    background: settings.theme === "dark" ? "var(--text-main)" : "transparent",
+                    color: settings.theme === "dark" ? "var(--bg-card)" : "var(--text-muted)",
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: "pointer",
@@ -112,8 +112,8 @@ export function SettingsView({
                     padding: "6px 12px",
                     borderRadius: 5,
                     border: "none",
-                    background: settings.theme === "light" ? "var(--accent-primary)" : "transparent",
-                    color: settings.theme === "light" ? "#fff" : "var(--text-muted)",
+                    background: settings.theme === "light" ? "var(--text-main)" : "transparent",
+                    color: settings.theme === "light" ? "var(--bg-card)" : "var(--text-muted)",
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: "pointer",
@@ -133,8 +133,8 @@ export function SettingsView({
                     padding: "6px 12px",
                     borderRadius: 5,
                     border: "none",
-                    background: settings.theme === "system" ? "var(--accent-primary)" : "transparent",
-                    color: settings.theme === "system" ? "#fff" : "var(--text-muted)",
+                    background: settings.theme === "system" ? "var(--text-main)" : "transparent",
+                    color: settings.theme === "system" ? "var(--bg-card)" : "var(--text-muted)",
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: "pointer",
@@ -201,9 +201,9 @@ export function SettingsView({
                   outline: "none",
                 }}
               >
-                <option value="hybrid">Hybrid (FTS5 + FAISS via RRF)</option>
-                <option value="semantic">Semantic (FAISS Dense Vector Only)</option>
-                <option value="lexical">Lexical (SQLite FTS5 BM25 Only)</option>
+                <option value="hybrid">Hybrid (Postgres FTS + pgvector via RRF)</option>
+                <option value="semantic">Semantic (pgvector Dense Vector Only)</option>
+                <option value="lexical">Lexical (PostgreSQL Full-Text Only)</option>
               </select>
             </div>
 
@@ -356,7 +356,7 @@ export function SettingsView({
             </div>
             <div style={{ padding: 12, background: "var(--bg-card-subtle)", borderRadius: 6 }}>
               <div style={{ color: "var(--text-faint)", fontWeight: 700, marginBottom: 4 }}>HYBRID RETRIEVAL</div>
-              <div style={{ color: "var(--success)", fontWeight: 600 }}>SQLite FTS5 + FAISS RRF</div>
+              <div style={{ color: "var(--success)", fontWeight: 600 }}>PostgreSQL FTS + pgvector RRF</div>
             </div>
             <div style={{ padding: 12, background: "var(--bg-card-subtle)", borderRadius: 6 }}>
               <div style={{ color: "var(--text-faint)", fontWeight: 700, marginBottom: 4 }}>SUPPORTED FORMATS</div>
