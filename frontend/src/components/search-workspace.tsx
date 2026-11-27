@@ -3,16 +3,17 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type {
   AppSettings,
-  CompilerTrace,
   IndexedFile,
   SearchHistoryEntry,
   SearchMode,
   SearchResult,
 } from "@/types/search";
 import { initialQuery } from "@/data/example-queries";
+import type { Compilation, ResolvedFilter } from "@/lib/compiler";
 import {
   apiClient,
   ApiError,
+  QueryCompileError,
   type AnalyticsResponse,
   type HealthResponse,
 } from "@/lib/api-client";
@@ -24,9 +25,9 @@ import { Header } from "./shell/header";
 import { CommandPalette } from "./shell/command-palette";
 import { BackendBanner } from "./shell/backend-banner";
 import { OverviewView } from "./views/overview-view";
-import { SearchView } from "./views/search-view";
-import { AnalyzerView } from "./views/analyzer-view";
-import { PipelineView } from "./views/pipeline-view";
+import { SearchView, DEFAULT_REQUEST, type SearchRequest } from "./views/search-view";
+import { CompilerWorkbenchView } from "./views/compiler-workbench-view";
+import { EvaluationView } from "./views/evaluation-view";
 import { LibraryView } from "./views/library-view";
 import { HistoryView } from "./views/history-view";
 import { AnalyticsView } from "./views/analytics-view";
@@ -37,7 +38,7 @@ import { Toast, type ToastTone } from "./ui/toast";
 export type BackendStatus = "checking" | "online" | "offline";
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: "dark",
+  theme: "light",
   defaultSearchMode: "hybrid",
   resultsPerPage: 10,
   autoHighlight: true,
@@ -49,6 +50,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 const SETTINGS_KEY = "iqa.settings.v1";
 
+/** Views that render Supabase-owned data and therefore refresh it when opened. */
+const DATA_VIEWS: ReadonlySet<NavItem> = new Set<NavItem>(["overview", "library", "history", "analytics"]);
+
 function loadStoredSettings(): AppSettings {
   try {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
@@ -57,6 +61,11 @@ function loadStoredSettings(): AppSettings {
     /* storage unavailable or corrupt: fall back to defaults */
   }
   return DEFAULT_SETTINGS;
+}
+
+function resolveTheme(theme: AppSettings["theme"]): "dark" | "light" {
+  if (theme !== "system") return theme;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function errorMessage(err: unknown): string {
@@ -72,6 +81,7 @@ export function SearchWorkspace() {
 
   // Settings (persisted per-browser)
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">("light");
   const settingsLoaded = useRef(false);
 
   // Backend connectivity
@@ -84,9 +94,15 @@ export function SearchWorkspace() {
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [latencyMs, setLatencyMs] = useState(0);
-  const [trace, setTrace] = useState<CompilerTrace | null>(null);
+  const [compilation, setCompilation] = useState<Compilation | null>(null);
+  const [compileError, setCompileError] = useState<Compilation | null>(null);
+  const [searchRequest, setSearchRequest] = useState<SearchRequest>(DEFAULT_REQUEST);
+  const [totalHits, setTotalHits] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [relaxedFilters, setRelaxedFilters] = useState<ResolvedFilter[]>([]);
   const [lastSearchMode, setLastSearchMode] = useState<SearchMode | null>(null);
   const searchSeq = useRef(0);
+  const refreshSeq = useRef(0);
 
   // Backend-provided data. `null` = not loaded (never substituted with sample data).
   const [files, setFiles] = useState<IndexedFile[] | null>(null);
@@ -110,13 +126,12 @@ export function SearchWorkspace() {
     settingsLoaded.current = true;
   }, []);
 
+  // Apply the theme (and follow the OS while in "system" mode).
   useEffect(() => {
     const applyTheme = () => {
-      let resolvedTheme = settings.theme;
-      if (resolvedTheme === "system") {
-        resolvedTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      }
-      document.documentElement.setAttribute("data-theme", resolvedTheme);
+      const resolved = resolveTheme(settings.theme);
+      document.documentElement.setAttribute("data-theme", resolved);
+      setResolvedTheme(resolved);
     };
 
     applyTheme();
@@ -127,7 +142,11 @@ export function SearchWorkspace() {
       mediaQuery.addEventListener("change", handler);
       return () => mediaQuery.removeEventListener("change", handler);
     }
+  }, [settings.theme]);
 
+  // Persist settings. Kept separate from the theme effect: that effect returns early in
+  // "system" mode, which used to skip saving every settings change.
+  useEffect(() => {
     if (!settingsLoaded.current) return;
     try {
       window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
@@ -171,12 +190,15 @@ export function SearchWorkspace() {
 
   /** Load everything the backend owns. Failures leave the value `null` (unknown), never fake data. */
   const refreshBackendData = useCallback(async () => {
+    const seq = ++refreshSeq.current;
     const [h, f, hist, m] = await Promise.allSettled([
       apiClient.checkHealth(),
       apiClient.listFiles(),
       apiClient.getHistory(),
       apiClient.getAnalytics(),
     ]);
+    // A newer refresh started while this one was in flight: its results win.
+    if (seq !== refreshSeq.current) return;
 
     if (h.status === "fulfilled") {
       setHealth(h.value);
@@ -185,15 +207,22 @@ export function SearchWorkspace() {
       setHealth(null);
       setBackendStatus("offline");
     }
-    if (f.status === "fulfilled") setFiles(f.value);
-    if (hist.status === "fulfilled") setHistory(hist.value);
-    if (m.status === "fulfilled") setMetrics(m.value);
+    // A failed slice becomes unknown (null) rather than keeping stale data on screen.
+    setFiles(f.status === "fulfilled" ? f.value : null);
+    setHistory(hist.status === "fulfilled" ? hist.value : null);
+    setMetrics(m.status === "fulfilled" ? m.value : null);
   }, []);
 
-  // Load on mount and whenever a view that shows backend-owned data is opened.
+  // Load on mount, then again only when a view that displays backend-owned data is opened
+  // (search/analyzer/pipeline/settings are local and do not need four Supabase round-trips).
+  const initialLoadDone = useRef(false);
   useEffect(() => {
+    if (initialLoadDone.current && !DATA_VIEWS.has(currentView)) return;
+    initialLoadDone.current = true;
     void refreshBackendData();
   }, [currentView, refreshBackendData]);
+
+  const loadFilePreview = useCallback((id: string) => apiClient.getFilePreview(id), []);
 
   const handleRetryConnection = async () => {
     setBackendStatus("checking");
@@ -202,23 +231,38 @@ export function SearchWorkspace() {
   };
 
   const handleExecuteSearch = useCallback(
-    async (searchQuery: string, mode: SearchMode = settings.defaultSearchMode) => {
+    async (
+      searchQuery: string,
+      mode: SearchMode = settings.defaultSearchMode,
+      request: SearchRequest = DEFAULT_REQUEST
+    ) => {
       const trimmed = searchQuery.trim();
       if (!trimmed) return;
       const seq = ++searchSeq.current;
       setQuery(trimmed);
       setSearchLoading(true);
       setSearchError(null);
+      setCompileError(null);
+      setSearchRequest(request);
       setCurrentView("search");
       // Yield to the browser render engine so loading states paint immediately (<16ms INP)
       await yieldToMain();
 
       try {
-        const response = await apiClient.search(trimmed, { mode, limit: settings.resultsPerPage });
+        const response = await apiClient.search(trimmed, {
+          mode,
+          limit: settings.resultsPerPage,
+          kind: request.kind,
+          type: request.type,
+          page: request.page,
+        });
         if (seq !== searchSeq.current) return; // a newer search superseded this one
         setResults(response.results);
         setLatencyMs(response.latencyMs);
-        setTrace(response.trace);
+        setCompilation(response.compilation);
+        setTotalHits(response.totalHits);
+        setPageSize(response.pageSize);
+        setRelaxedFilters(response.relaxedFilters);
         setLastSearchMode(mode);
         setBackendStatus("online");
 
@@ -229,9 +273,13 @@ export function SearchWorkspace() {
         if (m.status === "fulfilled") setMetrics(m.value);
       } catch (err) {
         if (seq !== searchSeq.current) return;
-        setSearchError(errorMessage(err));
+        if (err instanceof QueryCompileError) {
+          setCompileError(err.compilation);
+        } else {
+          setSearchError(errorMessage(err));
+        }
         setResults(null);
-        setTrace(null);
+        setCompilation(null);
         if (err instanceof ApiError && err.network) setBackendStatus("offline");
       } finally {
         if (seq === searchSeq.current) setSearchLoading(false);
@@ -251,12 +299,20 @@ export function SearchWorkspace() {
     notify(`Uploading and indexing ${valid.length} file(s)…`);
     const failures: string[] = [];
     let succeeded = 0;
+    let replaced = 0;
+    let unchanged = 0;
 
     // One request per file so a single bad file cannot hide the others' results.
     for (const file of valid) {
       try {
-        await apiClient.uploadFiles([file]);
-        succeeded += 1;
+        const { uploaded } = await apiClient.uploadFiles([file]);
+        for (const u of uploaded) {
+          if (u.outcome === "unchanged") unchanged += 1;
+          else {
+            succeeded += 1;
+            if (u.outcome === "replaced") replaced += 1;
+          }
+        }
       } catch (err) {
         failures.push(`${file.name}: ${errorMessage(err)}`);
         if (err instanceof ApiError && err.network) {
@@ -271,8 +327,11 @@ export function SearchWorkspace() {
     if (failures.length > 0) {
       const prefix = succeeded > 0 ? `Indexed ${succeeded}, failed ${failures.length}. ` : "Upload failed. ";
       notify(prefix + failures.join(" · "), "error");
-    } else if (succeeded > 0) {
-      notify(`Indexed ${succeeded} file(s).`);
+    } else {
+      const parts = [];
+      if (succeeded > 0) parts.push(`Indexed ${succeeded} file(s)${replaced ? ` (${replaced} replaced an older version)` : ""}`);
+      if (unchanged > 0) parts.push(`${unchanged} unchanged file(s) were already indexed and skipped`);
+      if (parts.length) notify(`${parts.join(". ")}.`);
     }
   };
 
@@ -305,7 +364,7 @@ export function SearchWorkspace() {
 
   const openAnalyzerFor = (q: string) => {
     setQuery(q);
-    setCurrentView("analyzer");
+    setCurrentView("workbench");
   };
 
   return (
@@ -328,9 +387,11 @@ export function SearchWorkspace() {
       <div className={`main-wrapper ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
         <Header
           currentView={currentView}
-          theme={settings.theme}
+          theme={resolvedTheme}
           onToggleTheme={() =>
-            setSettings((prev) => ({ ...prev, theme: prev.theme === "dark" ? "light" : "dark" }))
+            // Toggle what is on screen: in "system" mode on a dark OS the old check
+            // (theme === "dark") picked "dark" again and the click did nothing.
+            setSettings((prev) => ({ ...prev, theme: resolvedTheme === "dark" ? "light" : "dark" }))
           }
           onOpenCommandPalette={() => setCommandPaletteOpen(true)}
           onOpenMobileNav={() => setMobileNavOpen(true)}
@@ -361,7 +422,12 @@ export function SearchWorkspace() {
               loading={searchLoading}
               error={searchError}
               latencyMs={latencyMs}
-              trace={trace}
+              compilation={compilation}
+              compileError={compileError}
+              totalHits={totalHits}
+              request={searchRequest}
+              pageSize={pageSize}
+              relaxedFilters={relaxedFilters}
               executedMode={lastSearchMode}
               onOpenPreview={setPreviewItem}
               onOpenCompilerForQuery={openAnalyzerFor}
@@ -370,13 +436,11 @@ export function SearchWorkspace() {
             />
           )}
 
-          {currentView === "analyzer" && (
-            <AnalyzerView initialQuery={query} onExecuteInSearch={handleExecuteSearch} />
+          {currentView === "workbench" && (
+            <CompilerWorkbenchView initialQuery={query} onExecuteInSearch={(q) => handleExecuteSearch(q)} />
           )}
 
-          {currentView === "pipeline" && (
-            <PipelineView initialQuery={query} onNavigateToSearch={handleExecuteSearch} />
-          )}
+          {currentView === "evaluation" && <EvaluationView />}
 
           {currentView === "library" && (
             <LibraryView
@@ -415,7 +479,11 @@ export function SearchWorkspace() {
         onExecuteSearch={handleExecuteSearch}
       />
 
-      <PreviewModal item={previewItem} onClose={() => setPreviewItem(null)} />
+      <PreviewModal
+        item={previewItem}
+        onClose={() => setPreviewItem(null)}
+        loadFilePreview={loadFilePreview}
+      />
 
       <Toast message={toast.message} tone={toast.tone} onClose={closeToast} />
     </div>

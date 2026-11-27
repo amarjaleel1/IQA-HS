@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Check,
   Copy,
@@ -16,11 +16,54 @@ import { useDialog } from "@/lib/use-dialog";
 interface PreviewModalProps {
   item: SearchResult | IndexedFile | null;
   onClose: () => void;
+  /** Loads text for a library file that has no inline preview (fetched on demand). */
+  loadFilePreview?: (fileId: string) => Promise<string>;
 }
 
-export function PreviewModal({ item, onClose }: PreviewModalProps) {
+type FilePreviewState =
+  | { status: "idle" }
+  | { status: "loading"; id: string }
+  | { status: "loaded"; id: string; text: string }
+  | { status: "error"; id: string; message: string };
+
+export function PreviewModal({ item, onClose, loadFilePreview }: PreviewModalProps) {
   const [copied, setCopied] = useState(false);
+  const [filePreview, setFilePreview] = useState<FilePreviewState>({ status: "idle" });
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dialogRef = useDialog<HTMLDivElement>(item !== null, onClose);
+
+  const fileId = item && !("score" in item) && !item.contentPreview ? item.id : null;
+
+  // Fetch library-file previews on demand; ignore responses for a file no longer shown.
+  useEffect(() => {
+    if (!fileId || !loadFilePreview) {
+      setFilePreview({ status: "idle" });
+      return;
+    }
+    let cancelled = false;
+    setFilePreview({ status: "loading", id: fileId });
+    loadFilePreview(fileId).then(
+      (text) => !cancelled && setFilePreview({ status: "loaded", id: fileId, text }),
+      (err: unknown) =>
+        !cancelled &&
+        setFilePreview({
+          status: "error",
+          id: fileId,
+          message: err instanceof Error ? err.message : "Preview could not be loaded",
+        })
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [fileId, loadFilePreview]);
+
+  // Reset the "Copied" state when switching items and clear the pending timer on unmount.
+  useEffect(() => {
+    setCopied(false);
+    return () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    };
+  }, [item]);
 
   if (!item) return null;
 
@@ -28,15 +71,28 @@ export function PreviewModal({ item, onClose }: PreviewModalProps) {
   const isCode = item.kind === "code";
   const Icon = isCode ? FileCode2 : FileText;
 
-  const contentText = isSearchResult
-    ? item.preview
-    : (item as IndexedFile).contentPreview || "[No preview available for this file]";
+  let contentText: string;
+  if (isSearchResult) {
+    contentText = item.preview;
+  } else if (item.contentPreview) {
+    contentText = item.contentPreview;
+  } else if (filePreview.status === "loading" && filePreview.id === item.id) {
+    contentText = "Loading preview…";
+  } else if (filePreview.status === "error" && filePreview.id === item.id) {
+    contentText = `[Preview unavailable: ${filePreview.message}]`;
+  } else if (filePreview.status === "loaded" && filePreview.id === item.id) {
+    contentText = filePreview.text || "[This file has no indexed text]";
+  } else {
+    contentText = "[No preview available for this file]";
+  }
+  const previewReady = isSearchResult || Boolean(item.contentPreview) || filePreview.status === "loaded";
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(contentText);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       /* clipboard blocked: leave the button in its default state */
     }
@@ -68,7 +124,7 @@ export function PreviewModal({ item, onClose }: PreviewModalProps) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}>
-            <Icon size={18} style={{ color: isCode ? "#60a5fa" : "#fb7185", flexShrink: 0 }} />
+            <Icon size={18} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
             <div style={{ minWidth: 0 }}>
               <div id="preview-title" style={{ fontSize: 15, fontWeight: 700, color: "var(--text-main)", overflowWrap: "anywhere" }}>
                 {isSearchResult ? item.title : item.name}
@@ -147,7 +203,7 @@ export function PreviewModal({ item, onClose }: PreviewModalProps) {
                 alignItems: "center",
                 justifyContent: "space-between",
                 padding: "6px 12px",
-                background: "#08090d",
+                background: "var(--bg-card-subtle)",
                 borderTopLeftRadius: 6,
                 borderTopRightRadius: 6,
                 border: "1px solid var(--border-subtle)",
@@ -161,6 +217,7 @@ export function PreviewModal({ item, onClose }: PreviewModalProps) {
               <button
                 type="button"
                 onClick={handleCopy}
+                disabled={!previewReady}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -178,8 +235,9 @@ export function PreviewModal({ item, onClose }: PreviewModalProps) {
             </div>
 
             <pre
+              aria-busy={filePreview.status === "loading" && !isSearchResult}
               style={{
-                background: "#0b0d14",
+                background: "var(--bg-code)",
                 border: "1px solid var(--border-subtle)",
                 borderBottomLeftRadius: 6,
                 borderBottomRightRadius: 6,
@@ -187,7 +245,7 @@ export function PreviewModal({ item, onClose }: PreviewModalProps) {
                 fontFamily: "var(--font-mono)",
                 fontSize: 12.5,
                 lineHeight: 1.6,
-                color: "#f1f5f9",
+                color: "var(--text-code)",
                 overflowX: "auto",
                 whiteSpace: "pre-wrap",
                 margin: 0,

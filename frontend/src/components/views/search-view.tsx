@@ -1,46 +1,31 @@
 "use client";
 
 import React, { startTransition, useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertTriangle,
-  AudioLines,
-  Check,
-  Copy,
-  ExternalLink,
-  Eye,
-  FileCode2,
-  FileText,
-  Layers,
-  Mic,
-  Search,
-  SlidersHorizontal,
-  Sparkles,
-  Terminal,
-  X,
-} from "lucide-react";
-import type {
-  AppSettings,
-  CompilerTrace,
-  SearchMode,
-  SearchResult,
-  SourceKind,
-  SourceType,
-} from "@/types/search";
-import { sampleQueries } from "@/data/example-queries";
+import { ChevronLeft, ChevronRight, Copy, Check, Mic, MicOff, Search, Terminal, X } from "lucide-react";
+import type { AppSettings, SearchMode, SearchResult, SourceKind, SourceType } from "@/types/search";
+import type { Compilation, ResolvedFilter } from "@/lib/compiler";
+import { printFilters } from "@/lib/compiler";
 import { extractHighlightTerms, highlightText } from "@/lib/highlight";
-import type { ToastTone } from "../ui/toast";
+import type { ToastTone } from "@/components/ui/toast";
+
+export type SearchRequest = { kind: "all" | SourceKind; type: "ALL" | SourceType; page: number };
+export const DEFAULT_REQUEST: SearchRequest = { kind: "all", type: "ALL", page: 0 };
 
 interface SearchViewProps {
   query: string;
   onQueryChange: (q: string) => void;
-  onExecuteSearch: (q: string, mode?: SearchMode) => void;
-  /** `null` until the user has run a search (or after a failed one). */
+  onExecuteSearch: (q: string, mode: SearchMode, request?: SearchRequest) => void;
   results: SearchResult[] | null;
   loading: boolean;
   error: string | null;
+  /** Set when the query failed to compile; its diagnostics are shown instead of results. */
+  compileError?: Compilation | null;
   latencyMs: number;
-  trace: CompilerTrace | null;
-  /** Mode that produced the current results. */
+  compilation?: Compilation | null;
+  totalHits?: number;
+  request?: SearchRequest;
+  pageSize?: number;
+  relaxedFilters?: ResolvedFilter[];
   executedMode: SearchMode | null;
   onOpenPreview: (item: SearchResult) => void;
   onOpenCompilerForQuery: (q: string) => void;
@@ -60,30 +45,80 @@ type SpeechRecognitionLike = {
 };
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 
-const MODES: Array<{ id: SearchMode; label: string; icon: typeof Layers; desc: string }> = [
-  { id: "hybrid", label: "Hybrid RRF", icon: Layers, desc: "FTS5 + FAISS fused with RRF" },
-  { id: "semantic", label: "Semantic Only", icon: Sparkles, desc: "FAISS / MiniLM vectors" },
-  { id: "lexical", label: "Keyword Only", icon: Terminal, desc: "SQLite FTS5 BM25" },
+const MODES: Array<{ id: SearchMode; label: string; desc: string }> = [
+  { id: "hybrid", label: "Hybrid RRF", desc: "Keyword + vector, fused by Reciprocal Rank Fusion" },
+  { id: "semantic", label: "Semantic Only", desc: "pgvector cosine similarity of MiniLM embeddings" },
+  { id: "lexical", label: "Keyword Only", desc: "PostgreSQL full-text search (ts_rank_cd)" },
 ];
 
 const KIND_OPTIONS: Array<{ id: "all" | SourceKind; label: string }> = [
-  { id: "all", label: "All Content" },
+  { id: "all", label: "All" },
   { id: "code", label: "Source Code" },
   { id: "document", label: "Documents" },
 ];
 
 const TYPE_OPTIONS: Array<"ALL" | SourceType> = ["ALL", "PY", "JS", "JAVA", "PDF", "DOCX", "TXT"];
 
-const segmentedStyle = (active: boolean, filled = false): React.CSSProperties => ({
-  padding: "5px 12px",
-  borderRadius: 5,
-  border: "none",
-  background: active ? (filled ? "var(--accent-primary)" : "var(--bg-card-hover)") : "transparent",
-  color: active ? (filled ? "#fff" : "var(--text-main)") : "var(--text-muted)",
-  fontSize: 12,
-  fontWeight: active ? 700 : 500,
-  cursor: "pointer",
-});
+/* ------------------------------------------------------------------ ranking explanation */
+
+function RankExplanation({ r, next }: { r: SearchResult; next?: SearchResult }) {
+  const e = r.explain;
+  if (!e) return null;
+  const total = e.lexicalContribution + e.vectorContribution || 1;
+  const fmt = (n: number) => n.toFixed(5);
+  return (
+    <div className="explain" data-testid="rank-explanation">
+      <div className="explain-bar" aria-hidden="true">
+        <span className="explain-bar-lex" style={{ width: `${(e.lexicalContribution / total) * 100}%` }} />
+        <span className="explain-bar-vec" style={{ width: `${(e.vectorContribution / total) * 100}%` }} />
+      </div>
+      <table className="data-table">
+        <thead>
+          <tr>
+            <th>Retriever</th>
+            <th className="num">Rank r</th>
+            <th className="num">Raw score</th>
+            <th className="num">1 / (k + r)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span className="swatch swatch-lex" aria-hidden="true" /> Keyword (full-text)
+            </td>
+            <td className="num">{e.lexicalRank ?? "—"}</td>
+            <td className="num">{e.lexicalScore !== null ? `ts_rank_cd ${e.lexicalScore.toFixed(4)}` : "not matched"}</td>
+            <td className="num">{fmt(e.lexicalContribution)}</td>
+          </tr>
+          <tr>
+            <td>
+              <span className="swatch swatch-vec" aria-hidden="true" /> Semantic (vector)
+            </td>
+            <td className="num">{e.vectorRank ?? "—"}</td>
+            <td className="num">{e.vectorSimilarity !== null ? `cosine ${e.vectorSimilarity.toFixed(4)}` : "not in candidates"}</td>
+            <td className="num">{fmt(e.vectorContribution)}</td>
+          </tr>
+          <tr>
+            <td colSpan={3}>
+              <strong>RRF score</strong> (k = {e.k}) → position {e.position}
+            </td>
+            <td className="num">
+              <strong>{fmt(e.rrfScore)}</strong>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      {next?.explain && (
+        <p className="explain-note">
+          Ranked above position {next.explain.position} ({next.title}) by {fmt(e.rrfScore - next.explain.rrfScore)}
+          {e.rrfScore === next.explain.rrfScore ? " (tie, broken by best single rank)" : ""}.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ view */
 
 export function SearchView({
   query,
@@ -92,34 +127,67 @@ export function SearchView({
   results,
   loading,
   error,
+  compileError = null,
   latencyMs,
-  trace,
+  compilation = null,
+  totalHits,
+  request = DEFAULT_REQUEST,
+  pageSize = 10,
+  relaxedFilters = [],
   executedMode,
   onOpenPreview,
   onOpenCompilerForQuery,
   onNotify,
   settings,
 }: SearchViewProps) {
-  const [selectedKind, setSelectedKind] = useState<"all" | SourceKind>("all");
-  const [selectedType, setSelectedType] = useState<"ALL" | SourceType>("ALL");
   const [searchMode, setSearchMode] = useState<SearchMode>(settings.defaultSearchMode);
+  const [kind, setKind] = useState<SearchRequest["kind"]>(request.kind);
+  const [type, setType] = useState<SearchRequest["type"]>(request.type);
   const [sortOrder, setSortOrder] = useState<"relevance" | "title">("relevance");
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [voiceActive, setVoiceActive] = useState(false);
-  const [showFiltersPanel, setShowFiltersPanel] = useState(false);
-  const [showTraceDrawer, setShowTraceDrawer] = useState(settings.showCompilerDrawer);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Follow the saved defaults when the user changes them in Settings.
   useEffect(() => setSearchMode(settings.defaultSearchMode), [settings.defaultSearchMode]);
-  useEffect(() => setShowTraceDrawer(settings.showCompilerDrawer), [settings.showCompilerDrawer]);
+  useEffect(() => {
+    setKind(request.kind);
+    setType(request.type);
+  }, [request.kind, request.type]);
 
-  // Stop any active recognition when leaving the view.
-  useEffect(() => () => recognitionRef.current?.stop(), []);
+  // Recognition callbacks outlive the render that created them: read the mode via a ref.
+  const searchModeRef = useRef(searchMode);
+  useEffect(() => {
+    searchModeRef.current = searchMode;
+  }, [searchMode]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      const recognition = recognitionRef.current;
+      if (!recognition) return;
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      recognition.stop();
+      recognitionRef.current = null;
+    },
+    []
+  );
+
+  const hasSearched = results !== null;
+  const executedQuery = compilation?.source ?? query.trim();
+
+  /** Re-runs the last executed query with new server-side parameters. */
+  const rerun = (patch: Partial<SearchRequest>, mode = searchMode) => {
+    if (!hasSearched || !executedQuery) return;
+    onExecuteSearch(executedQuery, mode, { kind, type, page: 0, ...patch });
+  };
+
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (query.trim()) onExecuteSearch(query.trim(), searchMode);
+    if (query.trim()) onExecuteSearch(query.trim(), searchMode, { kind, type, page: 0 });
   };
 
   const handleVoiceToggle = () => {
@@ -128,17 +196,12 @@ export function SearchView({
       setVoiceActive(false);
       return;
     }
-
-    const w = window as unknown as {
-      SpeechRecognition?: SpeechRecognitionCtor;
-      webkitSpeechRecognition?: SpeechRecognitionCtor;
-    };
+    const w = window as unknown as { SpeechRecognition?: SpeechRecognitionCtor; webkitSpeechRecognition?: SpeechRecognitionCtor };
     const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     if (!Ctor) {
       onNotify("Voice input isn't supported in this browser. Try Chrome or Edge.", "error");
       return;
     }
-
     try {
       const recognition = new Ctor();
       recognition.lang = settings.voiceLanguage;
@@ -148,12 +211,12 @@ export function SearchView({
         const spoken = event.results[0]?.[0]?.transcript?.trim();
         if (spoken) {
           onQueryChange(spoken);
-          onExecuteSearch(spoken, searchMode);
+          onExecuteSearch(spoken, searchModeRef.current, { kind, type, page: 0 });
         }
       };
-      recognition.onerror = (e) => {
+      recognition.onerror = (ev) => {
         setVoiceActive(false);
-        onNotify(`Voice input failed: ${e.error || "microphone unavailable or permission denied"}.`, "error");
+        onNotify(`Voice input failed: ${ev.error || "microphone unavailable or permission denied"}.`, "error");
       };
       recognition.onend = () => setVoiceActive(false);
       recognitionRef.current = recognition;
@@ -165,733 +228,311 @@ export function SearchView({
     }
   };
 
-  const handleCopyPath = async (path: string, id: string) => {
+  const copyPath = async (path: string, id: string) => {
     try {
       await navigator.clipboard.writeText(path);
-      startTransition(() => {
-        setCopiedId(id);
-      });
-      setTimeout(() => {
-        startTransition(() => {
-          setCopiedId(null);
-        });
+      startTransition(() => setCopiedId(id));
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => {
+        copyTimerRef.current = null;
+        startTransition(() => setCopiedId(null));
       }, 2000);
     } catch {
       onNotify("Couldn't copy to the clipboard.", "error");
     }
   };
 
-  const handleModeChange = (mode: SearchMode) => {
-    setSearchMode(mode);
-    // Only re-run when there is something on screen to re-run.
-    if (results !== null && query.trim()) onExecuteSearch(query.trim(), mode);
-  };
-
-  // Filtering and sorting happen in the browser over the results the backend returned.
-  const filteredResults = useMemo(() => {
-    const list = (results ?? []).filter((r) => {
-      if (selectedKind !== "all" && r.kind !== selectedKind) return false;
-      if (selectedType !== "ALL" && r.type !== selectedType) return false;
-      return true;
-    });
-    if (sortOrder === "title") return [...list].sort((a, b) => a.title.localeCompare(b.title));
-    return [...list].sort((a, b) => b.score - a.score);
-  }, [results, selectedKind, selectedType, sortOrder]);
+  const ordered = useMemo(() => {
+    const list = results ?? [];
+    return sortOrder === "title" ? [...list].sort((a, b) => a.title.localeCompare(b.title)) : list;
+  }, [results, sortOrder]);
 
   const highlightTerms = useMemo(
     () =>
       settings.autoHighlight
-        ? extractHighlightTerms(trace?.optimizedIr.lexicalQuery || trace?.sourceQuery || query)
+        ? extractHighlightTerms(compilation?.optimizedIr?.semanticText || compilation?.source || query)
         : [],
-    [settings.autoHighlight, trace, query]
+    [settings.autoHighlight, compilation, query]
   );
 
-  const hasSearched = results !== null;
-  const filtersActive = selectedKind !== "all" || selectedType !== "ALL";
-  const speechAvailable = settings.enableVoiceInput;
+  const total = totalHits ?? results?.length ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
+  const firstIndex = request.page * pageSize + 1;
 
   return (
-    <div className="page-container">
-      <div style={{ marginBottom: 24 }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 12,
-            marginBottom: 12,
-          }}
-        >
-          <div style={{ minWidth: 0 }}>
-            <h1 className="page-title">Intelligent Search Workspace</h1>
-            <p className="page-description">
-              Query PDF/DOCX/TXT documents and Python/Java/JavaScript source with compiler-assisted
-              hybrid retrieval.
-            </p>
-          </div>
+    <div className="page-container search">
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">Hybrid Search</h1>
+          <p className="page-lede">
+            Queries are compiled, then executed as one PostgreSQL call that ranks chunks by keyword match and vector
+            similarity and fuses both rankings with Reciprocal Rank Fusion.
+          </p>
+        </div>
+      </header>
 
-          {trace && (
-            <button
-              type="button"
-              onClick={() => {
-                startTransition(() => {
-                  setShowTraceDrawer((prev) => !prev);
-                });
-              }}
-              className="btn-secondary"
-              aria-expanded={showTraceDrawer}
-              aria-controls="trace-drawer"
-              style={{
-                fontSize: 12,
-                borderColor: showTraceDrawer ? "var(--accent-primary)" : "var(--border-card)",
-              }}
-            >
-              <Terminal size={14} aria-hidden="true" style={{ color: "var(--accent-text)" }} />
-              <span>{showTraceDrawer ? "Hide Compiler Trace" : "View Query Trace"}</span>
+      <form onSubmit={submit} className="search-form" role="search">
+        <div className="search-input-box">
+          <Search size={18} aria-hidden="true" />
+          <input
+            className="search-main-input"
+            aria-label="Search query"
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            placeholder='e.g. Find Python functions that process CSV files  ·  lang:java auth -test'
+          />
+          {query && (
+            <button type="button" className="btn-icon" aria-label="Clear query" onClick={() => onQueryChange("")}>
+              <X size={15} aria-hidden="true" />
             </button>
           )}
+          {settings.enableVoiceInput && (
+            <button
+              type="button"
+              className={`btn-icon${voiceActive ? " is-recording" : ""}`}
+              aria-label={voiceActive ? "Stop listening" : "Search by voice"}
+              title={voiceActive ? "Stop listening" : "Speak your query (browser speech recognition)"}
+              onClick={handleVoiceToggle}
+            >
+              {voiceActive ? <MicOff size={15} aria-hidden="true" /> : <Mic size={15} aria-hidden="true" />}
+            </button>
+          )}
+          <button type="submit" className="btn-primary" disabled={!query.trim() || loading}>
+            Search
+          </button>
         </div>
 
-        <form role="search" onSubmit={handleSubmit} style={{ marginBottom: 14 }}>
-          <div
-            className="search-input-box"
-            style={{
-              padding: "14px 18px",
-              flexWrap: "wrap",
-              boxShadow: voiceActive ? "0 0 28px rgba(239, 68, 68, 0.35)" : "var(--shadow-md)",
-              borderColor: voiceActive ? "var(--danger)" : undefined,
-            }}
-          >
-            <Search size={20} aria-hidden="true" style={{ color: "var(--accent-text)", flexShrink: 0 }} />
-
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => onQueryChange(e.target.value)}
-              aria-label="Search query"
-              placeholder={
-                voiceActive
-                  ? "Listening… speak your query now"
-                  : "Enter a natural-language query, e.g. “Find Python functions that process CSV files”"
-              }
-              className="search-main-input"
-              style={{ fontSize: 16, minWidth: 140 }}
-            />
-
-            {query && (
-              <button
-                type="button"
-                onClick={() => onQueryChange("")}
-                className="btn-icon"
-                aria-label="Clear query"
-                style={{ width: 28, height: 28 }}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            )}
-
-            {speechAvailable && (
-              <button
-                type="button"
-                onClick={handleVoiceToggle}
-                className="btn-icon"
-                aria-pressed={voiceActive}
-                aria-label={voiceActive ? "Stop listening" : "Search by voice"}
-                title={voiceActive ? "Stop listening" : "Speak your query (browser speech recognition)"}
-                style={{
-                  background: voiceActive ? "rgba(239, 68, 68, 0.18)" : "transparent",
-                  color: voiceActive ? "var(--danger)" : "var(--text-muted)",
-                }}
-              >
-                {voiceActive ? (
-                  <AudioLines size={18} aria-hidden="true" className="animate-pulse" />
-                ) : (
-                  <Mic size={18} aria-hidden="true" />
-                )}
-              </button>
-            )}
-
-            <button
-              type="submit"
-              className="btn-primary"
-              style={{ padding: "10px 20px" }}
-              disabled={loading || !query.trim()}
-            >
-              {loading ? (
-                <span>Searching…</span>
-              ) : (
-                <>
-                  <span>Search</span>
-                  <Sparkles size={14} aria-hidden="true" />
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 12,
-            padding: "8px 0",
-          }}
-        >
-          <div
-            role="group"
-            aria-label="Retrieval mode"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              background: "var(--bg-card)",
-              border: "1px solid var(--border-card)",
-              borderRadius: "var(--radius-sm)",
-              padding: 3,
-              gap: 3,
-            }}
-          >
-            {MODES.map((m) => {
-              const Icon = m.icon;
-              const isActive = searchMode === m.id;
-              return (
+        <div className="search-controls">
+          <div className="control-group">
+            <span className="eyebrow">Mode</span>
+            <div className="segmented" role="group" aria-label="Search mode">
+              {MODES.map((m) => (
                 <button
                   key={m.id}
                   type="button"
-                  aria-pressed={isActive}
+                  aria-pressed={searchMode === m.id}
                   title={m.desc}
-                  onClick={() => handleModeChange(m.id)}
-                  style={{ ...segmentedStyle(isActive, true), display: "flex", alignItems: "center", gap: 6, fontWeight: 600 }}
+                  onClick={() => {
+                    setSearchMode(m.id);
+                    rerun({}, m.id);
+                  }}
                 >
-                  <Icon size={13} aria-hidden="true" />
-                  <span>{m.label}</span>
+                  {m.label}
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
-
-          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-            <div
-              role="group"
-              aria-label="Content type"
-              style={{
-                display: "flex",
-                background: "var(--bg-card)",
-                border: "1px solid var(--border-card)",
-                borderRadius: "var(--radius-sm)",
-                padding: 3,
-                gap: 2,
-              }}
-            >
+          <div className="control-group">
+            <span className="eyebrow">Kind</span>
+            <div className="segmented" role="group" aria-label="Kind filter">
               {KIND_OPTIONS.map((k) => (
                 <button
                   key={k.id}
                   type="button"
-                  aria-pressed={selectedKind === k.id}
-                  onClick={() => setSelectedKind(k.id)}
-                  style={{ ...segmentedStyle(selectedKind === k.id), padding: "4px 10px", fontSize: 12 }}
+                  aria-pressed={kind === k.id}
+                  onClick={() => {
+                    setKind(k.id);
+                    rerun({ kind: k.id });
+                  }}
                 >
                   {k.label}
                 </button>
               ))}
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                startTransition(() => {
-                  setShowFiltersPanel((prev) => !prev);
-                });
-              }}
-              className="btn-secondary"
-              aria-expanded={showFiltersPanel}
-              aria-controls="filters-panel"
-              style={{
-                fontSize: 12,
-                padding: "6px 12px",
-                borderColor: showFiltersPanel ? "var(--accent-primary)" : undefined,
+          </div>
+          <div className="control-group">
+            <label className="eyebrow" htmlFor="type-filter">
+              Type
+            </label>
+            <select
+              id="type-filter"
+              className="select"
+              value={type}
+              onChange={(e) => {
+                const t = e.target.value as SearchRequest["type"];
+                setType(t);
+                rerun({ type: t });
               }}
             >
-              <SlidersHorizontal size={13} aria-hidden="true" />
-              <span>Filters &amp; Sort</span>
-            </button>
+              {TYPE_OPTIONS.map((t) => (
+                <option key={t} value={t}>
+                  {t === "ALL" ? "All types" : t}
+                </option>
+              ))}
+            </select>
           </div>
-        </div>
-
-        {showFiltersPanel && (
-          <div
-            id="filters-panel"
-            className="surface-card"
-            style={{
-              padding: "14px 18px",
-              marginTop: 10,
-              background: "var(--bg-card-subtle)",
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "flex-start",
-              gap: 20,
-            }}
-          >
-            <div role="group" aria-labelledby="filter-type-label">
-              <span
-                id="filter-type-label"
-                style={{ fontSize: 11, fontWeight: 700, color: "var(--text-faint)", textTransform: "uppercase" }}
-              >
-                File type
-              </span>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
-                {TYPE_OPTIONS.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    aria-pressed={selectedType === t}
-                    onClick={() => setSelectedType(t)}
-                    style={chipStyle(selectedType === t)}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div role="group" aria-labelledby="sort-label">
-              <span
-                id="sort-label"
-                style={{ fontSize: 11, fontWeight: 700, color: "var(--text-faint)", textTransform: "uppercase" }}
-              >
-                Sort by
-              </span>
-              <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-                <button
-                  type="button"
-                  aria-pressed={sortOrder === "relevance"}
-                  onClick={() => setSortOrder("relevance")}
-                  style={chipStyle(sortOrder === "relevance")}
-                >
-                  Relevance (score)
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={sortOrder === "title"}
-                  onClick={() => setSortOrder("title")}
-                  style={chipStyle(sortOrder === "title")}
-                >
-                  Title (A–Z)
-                </button>
-              </div>
-            </div>
-
-            {filtersActive && (
-              <button
-                type="button"
-                className="btn-secondary"
-                style={{ fontSize: 11.5, padding: "4px 10px", alignSelf: "flex-end" }}
-                onClick={() => {
-                  startTransition(() => {
-                    setSelectedKind("all");
-                    setSelectedType("ALL");
-                  });
-                }}
-              >
-                Reset filters
+          <div className="control-group">
+            <span className="eyebrow">Order (this page)</span>
+            <div className="segmented" role="group" aria-label="Sort">
+              <button type="button" aria-pressed={sortOrder === "relevance"} onClick={() => setSortOrder("relevance")}>
+                Relevance
               </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      {showTraceDrawer && trace && (
-        <div
-          id="trace-drawer"
-          className="surface-card"
-          style={{
-            marginBottom: 20,
-            background: "var(--bg-code)",
-            border: "1px solid var(--accent-subtle)",
-            boxShadow: "var(--shadow-glow)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: 8,
-              marginBottom: 12,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Terminal size={16} aria-hidden="true" style={{ color: "var(--accent-text)" }} />
-              <h2 style={{ fontSize: 13, fontWeight: 700, color: "var(--text-main)" }}>
-                Query compiler analysis
-              </h2>
-              <span className="badge badge-hybrid" style={{ fontSize: 10 }}>
-                {trace.tokens.length} tokens
-              </span>
+              <button type="button" aria-pressed={sortOrder === "title"} onClick={() => setSortOrder("title")}>
+                Title (A–Z)
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenCompilerForQuery(query)}
-              className="btn-primary"
-              style={{ fontSize: 11, padding: "4px 10px" }}
-            >
-              <span>Full Analyzer View</span>
-              <ExternalLink size={12} aria-hidden="true" />
+          </div>
+        </div>
+      </form>
+
+      {compilation && hasSearched && !compileError && (
+        <div className="compiled-line" data-testid="compiled-query">
+          <span className="eyebrow">Compiled</span>
+          <code>{compilation.output?.args.query_text}</code>
+          <span className="wb-muted">filters: {compilation.optimizedIr ? printFilters(compilation.optimizedIr) : "∅"}</span>
+          <button type="button" className="link-btn" onClick={() => onOpenCompilerForQuery(compilation.source)}>
+            <Terminal size={13} aria-hidden="true" /> Open in Workbench
+          </button>
+        </div>
+      )}
+
+      {relaxedFilters.length > 0 && hasSearched && (
+        <div className="callout" role="status" data-testid="relaxed-notice">
+          No chunk matched the constraints inferred from your wording (
+          {relaxedFilters.map((f) => `${f.field}=${f.value}`).join(", ")}), so they were relaxed. Use explicit filters
+          such as <code>lang:python</code> to make a constraint mandatory.
+        </div>
+      )}
+
+      <section aria-live="polite" aria-busy={loading} className="search-results">
+        {compileError ? (
+          <div className="callout callout-error" data-testid="search-compile-error">
+            <strong>The query did not compile.</strong>
+            <ul className="compile-errors">
+              {compileError.diagnostics
+                .filter((d) => d.severity === "error")
+                .map((d, i) => (
+                  <li key={i}>
+                    <code>{d.code}</code> line {d.line}, col {d.column}: {d.message}{" "}
+                    {d.hint && <span className="wb-muted">{d.hint}</span>}
+                  </li>
+                ))}
+            </ul>
+            <button type="button" className="btn-secondary" onClick={() => onOpenCompilerForQuery(compileError.source)}>
+              <Terminal size={13} aria-hidden="true" /> Inspect in Compiler Workbench
             </button>
           </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: 12 }}>
-            <TraceBox title="Extracted query AST" colour="#a5b4fc" value={trace.ast} />
-            <TraceBox title="Optimized query IR & filters" colour="#34d399" value={trace.optimizedIr} />
-          </div>
-        </div>
-      )}
-
-      {/* Result summary (only after a search has actually run) */}
-      {hasSearched && !error && (
-        <div
-          aria-live="polite"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 8,
-            marginBottom: 16,
-            fontSize: 12,
-            color: "var(--text-muted)",
-          }}
-        >
-          <div data-testid="result-summary">
-            Showing <strong style={{ color: "var(--text-main)" }}>{filteredResults.length}</strong>
-            {filtersActive && results ? <> of {results.length}</> : null} result
-            {filteredResults.length === 1 ? "" : "s"} for{" "}
-            <strong style={{ color: "var(--text-main)" }}>&quot;{trace?.sourceQuery ?? query}&quot;</strong>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-            <span>
-              Server time: <strong style={{ color: "var(--success)" }}>{latencyMs} ms</strong>
-            </span>
-            <span aria-hidden="true">•</span>
-            <span>
-              Mode:{" "}
-              <strong style={{ textTransform: "capitalize", color: "var(--text-main)" }}>
-                {executedMode ?? searchMode}
-              </strong>
-            </span>
-          </div>
-        </div>
-      )}
-
-      {loading ? (
-        <div aria-busy="true" aria-label="Loading results" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="surface-card" style={{ padding: 20 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-                <div style={{ width: 18, height: 18, borderRadius: 4, background: "var(--border-card)" }} />
-                <div style={{ width: 180, maxWidth: "50%", height: 16, borderRadius: 4, background: "var(--border-card)" }} />
-              </div>
-              <div style={{ width: "85%", height: 12, borderRadius: 4, background: "var(--border-subtle)", marginBottom: 8 }} />
-              <div style={{ width: "100%", height: 48, borderRadius: 6, background: "var(--border-subtle)" }} />
-            </div>
-          ))}
-        </div>
-      ) : error ? (
-        <StateCard
-          tone="error"
-          icon={<AlertTriangle size={22} aria-hidden="true" />}
-          title="Search failed"
-          body={error}
-          testId="search-error"
-          action={
-            query.trim() ? (
+        ) : error ? (
+          <div className="callout callout-error" data-testid="search-error">
+            <strong>Search failed.</strong> {error}
+            <div className="callout-actions">
               <button
                 type="button"
                 className="btn-secondary"
-                onClick={() => {
-                  setTimeout(() => {
-                    onExecuteSearch(query, searchMode);
-                  }, 0);
-                }}
+                onClick={() => query.trim() && onExecuteSearch(query.trim(), searchMode, { kind, type, page: request.page })}
               >
                 Try again
               </button>
-            ) : null
-          }
-        />
-      ) : !hasSearched ? (
-        <StateCard
-          icon={<Search size={22} aria-hidden="true" />}
-          title="Run a search to see results"
-          body="Results come from your indexed documents and code. Upload files in the Document Library first if the index is empty."
-          testId="search-initial"
-          action={
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>
-              {sampleQueries.slice(0, 3).map((sq) => (
+            </div>
+          </div>
+        ) : loading && !hasSearched ? (
+          <div className="skeleton-list" data-testid="search-loading">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="skeleton-card" />
+            ))}
+          </div>
+        ) : !hasSearched ? (
+          <div className="empty-state" data-testid="search-initial">
+            <p>Run a query to see ranked chunks. Each result can explain how its rank was computed.</p>
+          </div>
+        ) : results!.length === 0 ? (
+          <div className="empty-state" data-testid="search-empty">
+            <p>
+              <strong>No results.</strong> No indexed chunk matched this query
+              {kind !== "all" || type !== "ALL" ? " with the selected filters" : ""}.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="result-summary" data-testid="result-summary">
+              <span>
+                <strong>
+                  {firstIndex}–{firstIndex + results!.length - 1}
+                </strong>{" "}
+                of {total} candidate chunk{total === 1 ? "" : "s"}
+              </span>
+              <span className="wb-muted mono">
+                {MODES.find((m) => m.id === (executedMode ?? searchMode))?.label} · {latencyMs} ms
+              </span>
+            </div>
+            <ol className="result-list" style={{ opacity: loading ? 0.6 : 1 }}>
+              {ordered.map((r, i) => {
+                const next = sortOrder === "relevance" ? ordered[i + 1] : undefined;
+                const isOpen = expanded === r.id;
+                return (
+                  <li key={r.id} className="result-card" data-testid="result-card">
+                    <div className="result-head">
+                      <span className="result-pos mono">{r.explain?.position ?? firstIndex + i}</span>
+                      <div className="result-titles">
+                        <h2 className="result-title">
+                          <button type="button" className="link-btn" onClick={() => onOpenPreview(r)}>
+                            {r.title}
+                          </button>
+                        </h2>
+                        <div className="result-meta mono">
+                          {r.fileName ?? r.path} · {r.location}
+                        </div>
+                      </div>
+                      <span className={`badge badge-${r.kind === "code" ? "code" : "doc"}-${r.type.toLowerCase()}`}>{r.type}</span>
+                    </div>
+                    <pre className="result-snippet-box">{highlightText(r.preview.slice(0, 600), highlightTerms)}</pre>
+                    <div className="result-foot">
+                      <span className="mono">Score {r.score.toFixed(4)}</span>
+                      {r.lexicalRank !== undefined && <span className="rank-pill">Keyword #{r.lexicalRank}</span>}
+                      {r.semanticRank !== undefined && <span className="rank-pill">Semantic #{r.semanticRank}</span>}
+                      {r.tags.slice(0, 4).map((t) => (
+                        <span key={t} className="tag mono">
+                          {t}
+                        </span>
+                      ))}
+                      <span className="result-actions">
+                        {r.explain && (
+                          <button
+                            type="button"
+                            className="link-btn"
+                            aria-expanded={isOpen}
+                            onClick={() => setExpanded(isOpen ? null : r.id)}
+                          >
+                            Why this rank?
+                          </button>
+                        )}
+                        <button type="button" className="link-btn" onClick={() => copyPath(r.path, r.id)} aria-label={`Copy path of ${r.title}`}>
+                          {copiedId === r.id ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                          {copiedId === r.id ? "Copied" : "Path"}
+                        </button>
+                      </span>
+                    </div>
+                    {isOpen && <RankExplanation r={r} next={next} />}
+                  </li>
+                );
+              })}
+            </ol>
+            {pageCount > 1 && (
+              <nav className="pager" aria-label="Result pages">
                 <button
-                  key={sq}
                   type="button"
                   className="btn-secondary"
-                  style={{ fontSize: 11.5 }}
-                  onClick={() => {
-                    startTransition(() => {
-                      onQueryChange(sq);
-                    });
-                    setTimeout(() => {
-                      onExecuteSearch(sq, searchMode);
-                    }, 0);
-                  }}
+                  disabled={request.page === 0 || loading}
+                  onClick={() => rerun({ page: request.page - 1 })}
                 >
-                  {sq}
+                  <ChevronLeft size={14} aria-hidden="true" /> Previous
                 </button>
-              ))}
-            </div>
-          }
-        />
-      ) : filteredResults.length === 0 ? (
-        <StateCard
-          icon={<Search size={22} aria-hidden="true" />}
-          title="No matching results"
-          testId="search-empty"
-          body={
-            results && results.length > 0
-              ? "Results exist, but none match the current filters."
-              : "Nothing in the index matched this query. Try different wording, another retrieval mode, or upload more files."
-          }
-          action={
-            filtersActive ? (
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => {
-                  startTransition(() => {
-                    setSelectedKind("all");
-                    setSelectedType("ALL");
-                  });
-                }}
-              >
-                Reset filters
-              </button>
-            ) : null
-          }
-        />
-      ) : (
-        <ul style={{ listStyle: "none" }} aria-label="Search results">
-          {filteredResults.map((result) => {
-            const isCode = result.kind === "code";
-            const Icon = isCode ? FileCode2 : FileText;
-
-            return (
-              <li key={result.id} className="result-card" data-testid="result-card">
-                <div className="result-title-row" style={{ flexWrap: "wrap" }}>
-                  <h2 className="result-title" style={{ minWidth: 0, flexWrap: "wrap" }}>
-                    <Icon size={18} aria-hidden="true" style={{ color: isCode ? "#60a5fa" : "#fb7185", flexShrink: 0 }} />
-                    <span style={{ overflowWrap: "anywhere" }}>{result.title}</span>
-                    <span className={`badge badge-${isCode ? "code" : "doc"}-${result.type.toLowerCase()}`}>
-                      {result.type}
-                    </span>
-                    {result.symbol && (
-                      <span className="badge" style={{ background: "var(--bg-card-subtle)", color: "var(--text-muted)" }}>
-                        {result.symbol}
-                      </span>
-                    )}
-                  </h2>
-
-                  <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                    <span
-                      title="Reciprocal Rank Fusion score: higher is better. Values are small by design (about 0.016–0.033 for the top ranks)."
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 5,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        color: "var(--accent-text)",
-                        fontFamily: "var(--font-mono)",
-                      }}
-                    >
-                      <Sparkles size={12} aria-hidden="true" />
-                      <span>Score {result.score.toFixed(4)}</span>
-                    </span>
-
-                    {result.lexicalRank != null && (
-                      <span className="badge badge-lexical" style={{ fontSize: 10.5 }}>
-                        Keyword #{result.lexicalRank}
-                      </span>
-                    )}
-                    {result.semanticRank != null && (
-                      <span className="badge badge-semantic" style={{ fontSize: 10.5 }}>
-                        Semantic #{result.semanticRank}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  {result.description && (
-                    <p style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5 }}>{result.description}</p>
-                  )}
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexWrap: "wrap",
-                      gap: "2px 8px",
-                      fontSize: 11.5,
-                      color: "var(--text-faint)",
-                    }}
-                  >
-                    <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-muted)" }}>{result.location}</span>
-                    <span aria-hidden="true">•</span>
-                    <span style={{ fontFamily: "var(--font-mono)", overflowWrap: "anywhere" }}>{result.path}</span>
-                  </div>
-                </div>
-
-                <div className="result-snippet-box">{highlightText(result.preview, highlightTerms)}</div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    flexWrap: "wrap",
-                    gap: 8,
-                    paddingTop: 4,
-                  }}
+                <span className="mono">
+                  Page {request.page + 1} of {pageCount}
+                </span>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={request.page + 1 >= pageCount || loading}
+                  onClick={() => rerun({ page: request.page + 1 })}
                 >
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                    {result.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        style={{
-                          fontSize: 10.5,
-                          padding: "2px 6px",
-                          borderRadius: 4,
-                          background: "var(--bg-card-subtle)",
-                          color: "var(--text-muted)",
-                          border: "1px solid var(--border-subtle)",
-                        }}
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyPath(result.path, result.id)}
-                      className="btn-secondary"
-                      style={{ fontSize: 11, padding: "4px 8px" }}
-                      aria-label={`Copy file path of ${result.title}`}
-                    >
-                      {copiedId === result.id ? (
-                        <Check size={12} aria-hidden="true" style={{ color: "var(--success)" }} />
-                      ) : (
-                        <Copy size={12} aria-hidden="true" />
-                      )}
-                      <span>{copiedId === result.id ? "Copied" : "Copy Path"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onOpenPreview(result)}
-                      className="btn-primary"
-                      style={{ fontSize: 11, padding: "4px 10px" }}
-                      aria-label={`Quick preview of ${result.title}`}
-                    >
-                      <Eye size={12} aria-hidden="true" />
-                      <span>Quick Preview</span>
-                    </button>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-function chipStyle(active: boolean): React.CSSProperties {
-  return {
-    padding: "4px 10px",
-    borderRadius: 4,
-    border: "1px solid",
-    borderColor: active ? "var(--accent-primary)" : "var(--border-card)",
-    background: active ? "var(--accent-subtle)" : "var(--bg-card)",
-    color: active ? "var(--accent-text)" : "var(--text-muted)",
-    fontSize: 11.5,
-    fontWeight: 600,
-    cursor: "pointer",
-  };
-}
-
-function TraceBox({ title, colour, value }: { title: string; colour: string; value: unknown }) {
-  return (
-    <div style={{ background: "var(--bg-card)", padding: 12, borderRadius: 6, border: "1px solid var(--border-subtle)", minWidth: 0 }}>
-      <div style={{ fontSize: 10.5, fontWeight: 700, color: "var(--text-faint)", marginBottom: 6, textTransform: "uppercase" }}>
-        {title}
-      </div>
-      <pre style={{ fontSize: 11.5, fontFamily: "var(--font-mono)", color: colour, overflowX: "auto" }}>
-        {JSON.stringify(value, null, 2)}
-      </pre>
-    </div>
-  );
-}
-
-function StateCard({
-  icon,
-  title,
-  body,
-  action,
-  tone,
-  testId,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  body: string;
-  action?: React.ReactNode;
-  tone?: "error";
-  testId?: string;
-}) {
-  return (
-    <div
-      className="surface-card"
-      role={tone === "error" ? "alert" : undefined}
-      data-testid={testId}
-      style={{
-        padding: "48px 24px",
-        textAlign: "center",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 12,
-        borderColor: tone === "error" ? "var(--danger)" : undefined,
-      }}
-    >
-      <div
-        style={{
-          width: 48,
-          height: 48,
-          borderRadius: "50%",
-          background: tone === "error" ? "var(--danger-subtle)" : "var(--bg-card-hover)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          color: tone === "error" ? "var(--danger)" : "var(--text-muted)",
-        }}
-      >
-        {icon}
-      </div>
-      <h2 style={{ fontSize: 16, fontWeight: 700, color: "var(--text-main)" }}>{title}</h2>
-      <p style={{ fontSize: 13, color: "var(--text-muted)", maxWidth: 460, overflowWrap: "anywhere" }}>{body}</p>
-      {action}
+                  Next <ChevronRight size={14} aria-hidden="true" />
+                </button>
+              </nav>
+            )}
+          </>
+        )}
+      </section>
     </div>
   );
 }
