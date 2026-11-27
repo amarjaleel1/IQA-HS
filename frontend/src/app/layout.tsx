@@ -11,7 +11,7 @@ const themeInitScript = `
 (function() {
   try {
     var raw = localStorage.getItem("iqa.settings.v1");
-    var theme = "dark";
+    var theme = "light";
     if (raw) {
       var parsed = JSON.parse(raw);
       if (parsed && parsed.theme) theme = parsed.theme;
@@ -19,7 +19,7 @@ const themeInitScript = `
     if (theme === "system") {
       theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
     }
-    document.documentElement.setAttribute("data-theme", theme || "dark");
+    document.documentElement.setAttribute("data-theme", theme || "light");
   } catch (e) {}
 })();
 `;
@@ -30,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

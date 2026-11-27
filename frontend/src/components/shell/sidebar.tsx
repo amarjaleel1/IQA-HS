@@ -7,7 +7,7 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  GitBranch,
+  FlaskConical,
   History,
   LayoutDashboard,
   LucideIcon,
@@ -21,8 +21,8 @@ import {
 export type NavItem =
   | "overview"
   | "search"
-  | "analyzer"
-  | "pipeline"
+  | "workbench"
+  | "evaluation"
   | "library"
   | "history"
   | "analytics"
@@ -63,9 +63,9 @@ export function Sidebar({
     badge?: string;
   }> = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
-    { id: "search", label: "Intelligent Search", icon: Search, badge: "Hybrid" },
-    { id: "analyzer", label: "Query Analyzer", icon: Terminal, badge: "AST" },
-    { id: "pipeline", label: "Compiler Pipeline", icon: GitBranch, badge: "7-Stage" },
+    { id: "workbench", label: "Compiler Workbench", icon: Terminal },
+    { id: "search", label: "Hybrid Search", icon: Search },
+    { id: "evaluation", label: "Evaluation Lab", icon: FlaskConical },
     {
       id: "library",
       label: "Document Library",

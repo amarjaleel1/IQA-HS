@@ -5,8 +5,9 @@ import {
   Activity,
   ArrowRight,
   BookOpen,
-  GitBranch,
+  FlaskConical,
   History,
+  LayoutDashboard,
   LucideIcon,
   Search,
   Settings,
@@ -32,6 +33,7 @@ export function CommandPalette({
   onExecuteSearch,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(-1);
   const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
 
   // Start each opening with an empty box.
@@ -39,21 +41,51 @@ export function CommandPalette({
     if (!isOpen) setQuery("");
   }, [isOpen]);
 
+  // Typing selects the direct search (as Enter always did); an empty box selects nothing
+  // until the user moves with the arrow keys.
+  useEffect(() => setActiveIndex(query.trim() ? 0 : -1), [query]);
+
   if (!isOpen) return null;
 
   const quickNav: Array<{ label: string; view: NavItem; icon: LucideIcon }> = [
-    { label: "Intelligent Search Workspace", view: "search", icon: Search },
-    { label: "Query Compiler Analyzer", view: "analyzer", icon: Terminal },
-    { label: "Compiler Pipeline Visualization", view: "pipeline", icon: GitBranch },
-    { label: "Document Library & Codebase", view: "library", icon: BookOpen },
-    { label: "Search History Log", view: "history", icon: History },
-    { label: "Analytics & Benchmarks", view: "analytics", icon: Activity },
-    { label: "System Preferences & Settings", view: "settings", icon: Settings },
+    { label: "Overview", view: "overview", icon: LayoutDashboard },
+    { label: "Compiler Workbench", view: "workbench", icon: Terminal },
+    { label: "Hybrid Search", view: "search", icon: Search },
+    { label: "Evaluation Lab", view: "evaluation", icon: FlaskConical },
+    { label: "Document Library", view: "library", icon: BookOpen },
+    { label: "Search History", view: "history", icon: History },
+    { label: "Usage Analytics", view: "analytics", icon: Activity },
+    { label: "Settings", view: "settings", icon: Settings },
   ];
 
-  const filteredQueries = sampleQueries.filter((q) =>
-    q.toLowerCase().includes(query.toLowerCase())
-  );
+  const needle = query.trim().toLowerCase();
+  const filteredQueries = sampleQueries
+    .filter((q) => q.toLowerCase().includes(needle))
+    .slice(0, 3);
+  const filteredNav = needle
+    ? quickNav.filter((item) => item.label.toLowerCase().includes(needle) || item.view.includes(needle))
+    : quickNav;
+
+  // One flat, ordered list of actions drives both rendering order and keyboard selection.
+  const actions: Array<{ id: string; run: () => void }> = [
+    ...(needle ? [{ id: "palette-direct", run: () => onExecuteSearch(query) }] : []),
+    ...filteredQueries.map((sq, i) => ({ id: `palette-query-${i}`, run: () => onExecuteSearch(sq) })),
+    ...filteredNav.map((item) => ({ id: `palette-view-${item.view}`, run: () => onSelectView(item.view) })),
+  ];
+  const activeId = activeIndex >= 0 ? actions[Math.min(activeIndex, actions.length - 1)]?.id : undefined;
+  const runAction = (index: number) => {
+    const action = actions[index];
+    if (!action) return;
+    action.run();
+    onClose();
+  };
+  const optionProps = (id: string) => ({
+    id,
+    role: "option" as const,
+    "aria-selected": id === activeId,
+    className: `nav-link${id === activeId ? " active" : ""}`,
+    onMouseEnter: () => setActiveIndex(actions.findIndex((a) => a.id === id)),
+  });
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -81,12 +113,22 @@ export function CommandPalette({
             autoFocus
             type="text"
             aria-label="Search query or page name"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="palette-options"
+            aria-activedescendant={activeId}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && query.trim()) {
-                onExecuteSearch(query);
-                onClose();
+              if (e.key === "ArrowDown" && actions.length > 0) {
+                e.preventDefault();
+                setActiveIndex((i) => (Math.min(i, actions.length - 1) + 1) % actions.length);
+              } else if (e.key === "ArrowUp" && actions.length > 0) {
+                e.preventDefault();
+                setActiveIndex((i) => (i <= 0 ? actions.length - 1 : Math.min(i, actions.length) - 1));
+              } else if (e.key === "Enter" && activeIndex >= 0) {
+                e.preventDefault();
+                runAction(Math.min(activeIndex, actions.length - 1));
               }
             }}
             placeholder="Type a natural-language search query or jump to a page..."
@@ -116,8 +158,13 @@ export function CommandPalette({
         </div>
 
         {/* Action content */}
-        <div style={{ maxHeight: 380, overflowY: "auto", padding: "12px 10px" }}>
-          {query.trim().length > 0 && (
+        <div
+          id="palette-options"
+          role="listbox"
+          aria-label="Commands"
+          style={{ maxHeight: 380, overflowY: "auto", padding: "12px 10px" }}
+        >
+          {needle.length > 0 && (
             <div style={{ marginBottom: 14 }}>
               <div
                 style={{
@@ -132,11 +179,9 @@ export function CommandPalette({
                 Execute Direct Search
               </div>
               <button
-                onClick={() => {
-                  onExecuteSearch(query);
-                  onClose();
-                }}
-                className="nav-link"
+                type="button"
+                {...optionProps("palette-direct")}
+                onClick={() => runAction(actions.findIndex((a) => a.id === "palette-direct"))}
                 style={{
                   padding: "10px 12px",
                   display: "flex",
@@ -169,14 +214,12 @@ export function CommandPalette({
             >
               Suggested Query Prompts
             </div>
-            {filteredQueries.slice(0, 3).map((sq) => (
+            {filteredQueries.map((sq, i) => (
               <button
+                type="button"
                 key={sq}
-                onClick={() => {
-                  onExecuteSearch(sq);
-                  onClose();
-                }}
-                className="nav-link"
+                {...optionProps(`palette-query-${i}`)}
+                onClick={() => runAction(actions.findIndex((a) => a.id === `palette-query-${i}`))}
                 style={{ padding: "8px 12px", fontSize: 12.5 }}
               >
                 <Terminal size={14} style={{ color: "var(--info)" }} />
@@ -200,16 +243,14 @@ export function CommandPalette({
             >
               Application Views
             </div>
-            {quickNav.map((item) => {
+            {filteredNav.map((item) => {
               const Icon = item.icon;
               return (
                 <button
+                  type="button"
                   key={item.view}
-                  onClick={() => {
-                    onSelectView(item.view);
-                    onClose();
-                  }}
-                  className="nav-link"
+                  {...optionProps(`palette-view-${item.view}`)}
+                  onClick={() => runAction(actions.findIndex((a) => a.id === `palette-view-${item.view}`))}
                   style={{ padding: "8px 12px" }}
                 >
                   <Icon size={15} />

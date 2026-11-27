@@ -27,10 +27,10 @@ interface HeaderProps {
 }
 
 const viewLabels: Record<NavItem, string> = {
-  overview: "Overview Dashboard",
-  search: "Intelligent Search Workspace",
-  analyzer: "Query Analyzer",
-  pipeline: "Compiler Pipeline Visualization",
+  overview: "Overview",
+  search: "Hybrid Search",
+  workbench: "Compiler Workbench",
+  evaluation: "Evaluation Lab",
   library: "Document Library",
   history: "Search History",
   analytics: "Analytics",
@@ -101,6 +101,7 @@ export function Header({
           type="button"
           onClick={onOpenCommandPalette}
           className="header-search-bar"
+          aria-keyshortcuts="Control+K"
           title="Quick search and navigation (Ctrl+K)"
           aria-haspopup="dialog"
         >
