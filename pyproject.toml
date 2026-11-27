@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "intelligent-query-analyzer"
 version = "1.0.0"
@@ -14,3 +18,8 @@ dependencies = [
     "sentence-transformers>=5.0",
 ]
 
+[project.scripts]
+semantic-search = "semantic_search.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["semantic_search*"]
