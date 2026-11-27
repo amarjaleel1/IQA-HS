@@ -208,4 +208,3 @@ Earlier audit findings and their fixes are tracked in [AUDIT_REMEDIATION.md](AUD
 - Amar Jaleel
 - Azhar Ali
 - Faizan
-- Kamran Khan

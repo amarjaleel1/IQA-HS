@@ -1,7 +1,7 @@
 # Intelligent Query Analyzer & Search System — Project Architecture Audit
 
 **Project:** Intelligent Query Analyzer and Search System  
-**Repository:** `https://github.com/kamran-nizamani/-intelligent-query-analyzer-and-search-system-`  
+**Repository:** `https://github.com/amarjaleel1/IQA-HS`  
 **Target Environment:** Next.js 15 (App Router, React 19) on Vercel + Supabase PostgreSQL (pgvector, pg_trgm, RLS, Storage)  
 **Date:** November 2026  
 **Auditor:** Principal Software Engineer & AI Systems Architect  
