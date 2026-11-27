@@ -1,0 +1,11 @@
+{
+  "name": "supabase-migration-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node migrations.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.2.17"
+  }
+}
