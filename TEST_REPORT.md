@@ -9,7 +9,7 @@
 ## 1. Test Execution Summary
 
 ```
- RUN  v2.1.9 C:/Users/Kamran/Desktop/Sematic search/frontend
+ RUN  v2.1.9 <repo>/frontend
 
  ✓ tests/unit/supabase-migration.test.ts (9 tests)
  ✓ tests/unit/lib.test.ts (10 tests)
