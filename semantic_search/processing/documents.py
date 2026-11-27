@@ -1,6 +1,6 @@
+import zipfile
 from pathlib import Path
 
-import pymupdf
 from docx import Document
 from docx.opc.exceptions import PackageNotFoundError
 from docx.oxml.table import CT_Tbl
@@ -29,6 +29,10 @@ def extract_document(path: str | Path) -> list[ExtractedBlock]:
 
 
 def _extract_pdf(path: Path) -> list[ExtractedBlock]:
+    try:
+        import pymupdf  # imported on first PDF so TXT/DOCX/code indexing does not need it
+    except ImportError as error:
+        raise ProcessingError("Extracting PDF files requires the pymupdf package.") from error
     try:
         document = pymupdf.open(path)
     except (pymupdf.FileDataError, RuntimeError) as error:
@@ -65,7 +69,14 @@ def _iter_docx_blocks(document):
 def _extract_docx(path: Path) -> list[ExtractedBlock]:
     try:
         document = Document(path)
-    except PackageNotFoundError as error:
+    except (
+        PackageNotFoundError,
+        zipfile.BadZipFile,
+        KeyError,
+        ValueError,
+    ) as error:
+        # Corrupt or non-DOCX archives raise BadZipFile/KeyError, which used to escape the
+        # CLI's error handling as a traceback.
         raise ProcessingError(f"Could not open DOCX '{path.name}': {error}") from error
 
     blocks: list[ExtractedBlock] = []
@@ -95,11 +106,16 @@ def _extract_docx(path: Path) -> list[ExtractedBlock]:
         else:
             table_number += 1
             for row_number, row in enumerate(item.rows, start=1):
-                text = " | ".join(
-                    cell.text.strip().replace("\n", " ")
-                    for cell in row.cells
-                    if cell.text.strip()
-                )
+                # A horizontally merged cell is returned once per spanned column; keep it once.
+                seen_cells: set[int] = set()
+                cell_texts: list[str] = []
+                for cell in row.cells:
+                    if id(cell._tc) in seen_cells:
+                        continue
+                    seen_cells.add(id(cell._tc))
+                    if cell.text.strip():
+                        cell_texts.append(cell.text.strip().replace("\n", " "))
+                text = " | ".join(cell_texts)
                 if text:
                     blocks.append(
                         ExtractedBlock(

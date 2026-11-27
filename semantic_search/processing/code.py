@@ -1,20 +1,29 @@
 import ast
+from functools import lru_cache
 from pathlib import Path
-
-import tree_sitter_java
-import tree_sitter_javascript
-from tree_sitter import Language, Parser
 
 from .errors import ProcessingError, UnsupportedFileError
 from .identifiers import searchable_code
 from .models import ExtractedBlock
 
 
-_TREE_SITTER_LANGUAGES = {
-    ".java": ("java", tree_sitter_java.language()),
-    ".js": ("javascript", tree_sitter_javascript.language()),
-    ".jsx": ("javascript", tree_sitter_javascript.language()),
-}
+# Grammars are imported on first use so Python-only indexing (and the CLI's `explain`)
+# does not require the native tree-sitter packages.
+_TREE_SITTER_SUFFIXES = {".java": "java", ".js": "javascript", ".jsx": "javascript"}
+
+
+@lru_cache(maxsize=None)
+def _tree_sitter_grammar(language: str):
+    try:
+        if language == "java":
+            import tree_sitter_java as grammar_module
+        else:
+            import tree_sitter_javascript as grammar_module
+    except ImportError as error:
+        raise ProcessingError(
+            f"Parsing {language} files requires the tree-sitter-{language} package."
+        ) from error
+    return grammar_module.language()
 
 
 def extract_code(path: str | Path) -> list[ExtractedBlock]:
@@ -31,9 +40,11 @@ def extract_code(path: str | Path) -> list[ExtractedBlock]:
     suffix = source_path.suffix.casefold()
     if suffix == ".py":
         return _extract_python(source_path, source)
-    if suffix in _TREE_SITTER_LANGUAGES:
-        language, grammar = _TREE_SITTER_LANGUAGES[suffix]
-        return _extract_tree_sitter(source_path, source, language, grammar)
+    if suffix in _TREE_SITTER_SUFFIXES:
+        language = _TREE_SITTER_SUFFIXES[suffix]
+        return _extract_tree_sitter(
+            source_path, source, language, _tree_sitter_grammar(language)
+        )
     raise UnsupportedFileError(f"Unsupported source type: {suffix}")
 
 
@@ -147,6 +158,8 @@ def _extract_tree_sitter(
     language: str,
     grammar_pointer,
 ) -> list[ExtractedBlock]:
+    from tree_sitter import Language, Parser
+
     parser = Parser(Language(grammar_pointer))
     tree = parser.parse(source.encode("utf-8"))
     lines = source.splitlines()

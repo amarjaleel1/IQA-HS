@@ -4,15 +4,13 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from semantic_search.compiler import compile_query
+from semantic_search.compiler import CompilationResult, compile_query
 from semantic_search.compiler.errors import CompilerError
-from semantic_search.processing import process_file
 from semantic_search.processing.errors import ProcessingError
-from semantic_search.retrieval import (
-    HybridSearchEngine,
-    LocalSearchIndex,
-    SentenceTransformerEmbedder,
-)
+
+# Processing and retrieval need native packages (PyMuPDF, tree-sitter, FAISS, numpy).
+# They are imported inside the commands that use them so `--help` and `explain` work
+# without those optional dependencies installed.
 
 _SUPPORTED_SUFFIXES = {".pdf", ".docx", ".txt", ".py", ".java", ".js", ".jsx"}
 _DEFAULT_DATABASE = Path("data") / "search.sqlite3"
@@ -86,15 +84,23 @@ def _index(
         print("No supported files found.", file=sys.stderr)
         return 2
 
+    from semantic_search.processing import process_file
+    from semantic_search.retrieval import (
+        HybridSearchEngine,
+        LocalSearchIndex,
+        SentenceTransformerEmbedder,
+    )
+
     index = LocalSearchIndex(database)
     engine = HybridSearchEngine(index, SentenceTransformerEmbedder(model_name))
     total_chunks = 0
     try:
-        for path in files:
-            chunks = process_file(path)
-            engine.index_file(path, chunks)
-            total_chunks += len(chunks)
-            print(f"{path}: {len(chunks)} chunk(s)")
+        with index.bulk():
+            for path in files:
+                chunks = process_file(path)
+                engine.index_file(path, chunks)
+                total_chunks += len(chunks)
+                print(f"{path}: {len(chunks)} chunk(s)")
     finally:
         index.close()
     print(f"Indexed {len(files)} file(s), {total_chunks} chunk(s) into {database}.")
@@ -103,12 +109,30 @@ def _index(
 
 def _search(query: str, database: Path, model_name: str) -> int:
     compilation = compile_query(query)
+    if str(database) != ":memory:" and not Path(database).is_file():
+        # Searching is read-only: opening a missing path with SQLite would create an empty
+        # database file (and its parent directory) as a side effect.
+        _write_json(
+            {
+                "compiler": _compiler_output(query, compilation),
+                "warning": f"No index found at {database}. Run 'index' first.",
+                "results": [],
+            }
+        )
+        return 0
+
+    from semantic_search.retrieval import (
+        HybridSearchEngine,
+        LocalSearchIndex,
+        SentenceTransformerEmbedder,
+    )
+
     index = LocalSearchIndex(database)
     engine = HybridSearchEngine(index, SentenceTransformerEmbedder(model_name))
     try:
         results = engine.search(compilation.optimized_ir)
         output = {
-            "compiler": _compiler_output(query),
+            "compiler": _compiler_output(query, compilation),
             "warning": "No files are indexed yet." if index.chunk_count == 0 else None,
             "results": [result.to_dict() for result in results],
         }
@@ -135,14 +159,23 @@ def _collect_files(paths: list[Path], recursive: bool) -> list[Path]:
     return [candidates[key] for key in sorted(candidates)]
 
 
-def _compiler_output(query: str) -> dict[str, object]:
-    result = compile_query(query)
+def _compiler_output(
+    query: str,
+    result: "CompilationResult | None" = None,
+) -> dict[str, object]:
+    if result is None:
+        result = compile_query(query)
     return {
         "query": query,
         "tokens": [token.to_dict() for token in result.tokens],
         "ast": result.ast.to_dict(),
-        "ir": result.ir.to_dict(),
-        "optimized_ir": result.optimized_ir.to_dict(),
+        "filters": [f.to_dict() for f in result.semantic.filters],
+        "search_ir": result.search_ir.to_dict(),
+        "optimized_search_ir": result.optimized_search_ir.to_dict(),
+        "rewrites": [r.to_dict() for r in result.rewrites],
+        "diagnostics": [d.to_dict() for d in result.diagnostics],
+        "plan": result.plan.to_dict(),
+        "websearch_query": result.websearch_query,
     }
 
 

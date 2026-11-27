@@ -32,6 +32,7 @@ class SearchIndex(Protocol):
         query: str,
         filters: dict[str, str],
         limit: int,
+        compiled: bool = False,
     ) -> list[RetrievalHit]:
         ...
 

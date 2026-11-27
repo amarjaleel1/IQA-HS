@@ -33,6 +33,10 @@ def chunk_documents(
         grouped_blocks[-1].append(block)
 
     chunks: list[SearchChunk] = []
+    # Document-wide ordinal: a per-group index restarted at 0 for every section, so equal
+    # text in two DOCX sections produced the same chunk_id and one silently overwrote the
+    # other in SQLite (ON CONFLICT DO UPDATE).
+    ordinal = 0
     for group in grouped_blocks:
         word_refs = [
             _WordRef(match.group(), block, match.start(), match.end())
@@ -40,11 +44,12 @@ def chunk_documents(
             for match in re.finditer(r"\S+", block.searchable_text)
         ]
         step = max_words - overlap_words
-        for chunk_index, start in enumerate(range(0, len(word_refs), step)):
+        for start in range(0, len(word_refs), step):
             selected = word_refs[start : start + max_words]
             if not selected:
                 continue
-            chunks.append(_document_chunk(selected, chunk_index))
+            chunks.append(_document_chunk(selected, ordinal))
+            ordinal += 1
             if start + max_words >= len(word_refs):
                 break
     return chunks
@@ -166,6 +171,7 @@ def _chunk_id(
             block.file_path,
             block.source_type,
             str(block.page_number),
+            block.section or "",
             str(start_line),
             str(end_line),
             str(part),

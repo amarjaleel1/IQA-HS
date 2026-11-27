@@ -66,6 +66,7 @@ class HybridSearchEngine:
             query.lexical_query,
             query.filters,
             candidate_count,
+            compiled=True,
         )
         query_embedding = self.embedder.encode([query.semantic_query])
         if query_embedding.ndim != 2 or query_embedding.shape[0] != 1:
