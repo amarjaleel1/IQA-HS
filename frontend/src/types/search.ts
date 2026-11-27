@@ -3,8 +3,27 @@ export type SourceType = "PDF" | "DOCX" | "TXT" | "PY" | "JS" | "JAVA";
 
 export type SearchMode = "hybrid" | "semantic" | "lexical";
 
+/** Ranking evidence for one result, taken from the hybrid_search_rrf response. */
+export type RankingExplanation = {
+  /** 1-based position in the fused ranking (across pages). */
+  position: number;
+  k: number;
+  lexicalRank: number | null;
+  vectorRank: number | null;
+  /** ts_rank_cd of the keyword match (null when not matched lexically). */
+  lexicalScore: number | null;
+  /** Cosine similarity 1 − distance (null when not in the vector candidates). */
+  vectorSimilarity: number | null;
+  lexicalContribution: number;
+  vectorContribution: number;
+  rrfScore: number;
+};
+
 export type SearchResult = {
   id: string;
+  documentId?: string;
+  fileName?: string;
+  explain?: RankingExplanation;
   title: string;
   path: string;
   kind: SourceKind;
@@ -35,72 +54,6 @@ export type IndexedFile = {
   status: "Indexed" | "Processing" | "Error";
   updated: string;
   contentPreview?: string;
-};
-
-export type TokenKind =
-  | "ACTION"
-  | "TARGET"
-  | "LANGUAGE"
-  | "RELATION"
-  | "LIMIT"
-  | "NUMBER"
-  | "WORD"
-  | "PHRASE"
-  | "EOF";
-
-export type CompilerToken = {
-  kind: TokenKind;
-  value: string;
-  lexeme: string;
-  position: number;
-};
-
-export type QueryAST = {
-  action: string;
-  target: string | null;
-  language: string | null;
-  topic: string;
-  limit: number;
-  sourceText: string;
-};
-
-export type QueryIR = {
-  operation: string;
-  filters: Record<string, string>;
-  lexicalQuery: string;
-  semanticQuery: string;
-  limit: number;
-  fusion: string;
-};
-
-export type CompilerStageInfo = {
-  id: string;
-  name: string;
-  category: "compiler" | "retrieval";
-  status: "completed" | "active" | "ready";
-  durationMs: number;
-  summary: string;
-  details: string;
-  inputPreview: string;
-  outputPreview: string;
-  rawOutput: unknown;
-};
-
-export type CompilerTrace = {
-  sourceQuery: string;
-  tokens: CompilerToken[];
-  ast: QueryAST;
-  semanticStatus: {
-    valid: boolean;
-    targetResolved: string | null;
-    languageResolved: string | null;
-    warnings: string[];
-    vocabularyChecked: boolean;
-  };
-  ir: QueryIR;
-  optimizedIr: QueryIR;
-  stages: CompilerStageInfo[];
-  totalCompilationTimeMs: number;
 };
 
 export type SearchHistoryEntry = {

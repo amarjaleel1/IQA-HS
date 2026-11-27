@@ -1,17 +1,14 @@
 /**
- * Shared example queries used by the overview, search workspace,
- * command palette, analyzer, and compiler pipeline.
- *
- * These are examples only; actual search results still come from the API.
+ * Example queries shown in the overview, search workspace and command palette.
+ * They are inputs only: every one is compiled and executed for real when chosen.
  */
-export const initialQuery =
-  "Find Python functions that process CSV files";
+export const initialQuery = "Find Python functions that process CSV files";
 
 export const sampleQueries: string[] = [
   "Find Python functions that process CSV files",
-  "Search Java classes that implement authentication",
-  "Find JavaScript functions that handle API requests",
-  "Find documents about machine learning",
-  "Search code related to database connections",
-  "Find PDF files containing compiler design notes",
+  "java classes that authenticate users with a password",
+  'find notes about "rank fusion" OR retrievers',
+  "lang:javascript reconnect websocket -test",
+  "type:txt how is unreachable memory reclaimed",
+  "timingSafeEqual",
 ];

@@ -1,6 +1,5 @@
 import type { User } from "@supabase/supabase-js";
 import type {
-  CompilerTrace,
   IndexedFile,
   SearchHistoryEntry,
   SearchMode,
@@ -10,9 +9,20 @@ import type {
   SourceType,
 } from "@/types/search";
 import { getSupabaseClient, isSupabaseConfigured } from "./supabase/client";
-import { compileQueryTrace } from "./compiler-engine";
+import {
+  compile,
+  formatDiagnostic,
+  relaxInferredFilters,
+  type Compilation,
+  type CompileOptions,
+  type ResolvedFilter,
+} from "./compiler";
+import { validateUploads } from "./upload-validation";
 
 let anonymousSignInPromise: Promise<User> | null = null;
+
+/** Rows per document_chunks insert request. */
+export const CHUNK_INSERT_BATCH_SIZE = 100;
 
 
 export type HealthResponse = {
@@ -26,16 +36,25 @@ export type HealthResponse = {
 
 export type SearchOptions = {
   mode?: SearchMode;
+  /** Server-side filters chosen in the UI ("all"/"ALL" = no filter). */
   kind?: string;
   type?: string;
+  /** Page size; a `limit N` in the query overrides it. */
   limit?: number;
+  /** Zero-based page index. */
+  page?: number;
 };
 
 export type SearchResponse = {
   results: SearchResult[];
   latencyMs: number;
-  trace: CompilerTrace;
+  compilation: Compilation;
+  /** Number of distinct candidate chunks matched by either retriever (all pages). */
   totalHits: number;
+  page: number;
+  pageSize: number;
+  /** Keyword-inferred constraints dropped because they matched nothing. */
+  relaxedFilters: ResolvedFilter[];
 };
 
 export type AnalyticsResponse = SystemMetrics & {
@@ -67,6 +86,142 @@ function mapSourceType(fileType: string): SourceType {
   }
   if (["TS", "TSX", "JSX"].includes(upper)) return "JS";
   return "TXT";
+}
+
+interface SupabaseChunkRow {
+  chunk_id: string;
+  document_id: string;
+  file_name: string;
+  storage_path: string;
+  file_type: string;
+  source_kind: SourceKind;
+  chunk_text: string;
+  page_number?: number | null;
+  line_start?: number | null;
+  line_end?: number | null;
+  symbol_name?: string | null;
+  symbol_kind?: string | null;
+  language?: string | null;
+  identifiers?: string[] | null;
+  lexical_rank?: number | null;
+  vector_rank?: number | null;
+  rrf_score: number;
+  lexical_score?: number | null;
+  vector_similarity?: number | null;
+  candidate_count?: number | string | null;
+}
+
+/** Thrown when the query does not compile; carries the diagnostics for the UI. */
+export class QueryCompileError extends ApiError {
+  readonly compilation: Compilation;
+  constructor(compilation: Compilation) {
+    const first = compilation.diagnostics.find((d) => d.severity === "error");
+    super(first ? formatDiagnostic(first) : "The query could not be compiled.", 400);
+    this.name = "QueryCompileError";
+    this.compilation = compilation;
+  }
+}
+
+/** Maps one RPC row; every explanation number comes from the database response. */
+export function toSearchResult(row: SupabaseChunkRow, k: number, position: number): SearchResult {
+  const title = row.symbol_name || row.file_name;
+  const location =
+    row.source_kind === "code" && row.line_start && row.line_end
+      ? `Lines ${row.line_start}–${row.line_end}${row.symbol_name ? ` · ${row.symbol_kind || "symbol"} ${row.symbol_name}` : ""}`
+      : row.page_number
+      ? `Page ${row.page_number}`
+      : "Section";
+
+  const tagList: string[] = [];
+  if (row.language) tagList.push(row.language);
+  if (row.symbol_kind) tagList.push(row.symbol_kind);
+  if (row.identifiers && row.identifiers.length > 0) tagList.push(...row.identifiers.slice(0, 3));
+  const tags = Array.from(new Set(tagList)); // rendered with the tag as React key
+
+  const lexicalRank = row.lexical_rank ?? undefined;
+  const semanticRank = row.vector_rank ?? undefined;
+  let matchType: "hybrid" | "semantic" | "lexical" = "hybrid";
+  if (lexicalRank && !semanticRank) matchType = "lexical";
+  else if (!lexicalRank && semanticRank) matchType = "semantic";
+
+  const description =
+    lexicalRank && semanticRank
+      ? `Keyword rank #${lexicalRank} · Vector rank #${semanticRank}`
+      : lexicalRank
+      ? `Keyword rank #${lexicalRank}`
+      : `Vector rank #${semanticRank}`;
+
+  return {
+    id: `chunk-${row.chunk_id}`,
+    documentId: row.document_id,
+    title,
+    path: row.storage_path || row.file_name,
+    fileName: row.file_name,
+    kind: row.source_kind || "document",
+    type: mapSourceType(row.file_type),
+    description,
+    preview: row.chunk_text,
+    location,
+    language: row.language ?? undefined,
+    symbol: row.symbol_name ?? undefined,
+    score: row.rrf_score,
+    lexicalRank,
+    semanticRank,
+    matchType,
+    updated: "Indexed",
+    tags,
+    explain: {
+      position,
+      k,
+      lexicalRank: lexicalRank ?? null,
+      vectorRank: semanticRank ?? null,
+      lexicalScore: row.lexical_score ?? null,
+      vectorSimilarity: row.vector_similarity ?? null,
+      lexicalContribution: lexicalRank ? 1 / (k + lexicalRank) : 0,
+      vectorContribution: semanticRank ? 1 / (k + semanticRank) : 0,
+      rrfScore: row.rrf_score,
+    },
+  };
+}
+
+export type UploadOutcome = {
+  id: string;
+  name: string;
+  chunks: number;
+  /** indexed: new file · replaced: same name, new content · unchanged: identical copy already indexed */
+  outcome: "indexed" | "replaced" | "unchanged";
+};
+
+async function sha256Hex(file: Blob): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Maps documents.status ('uploaded' | 'processing' | 'indexed' | 'failed') to the UI label. */
+export function mapDocumentStatus(status: string | null | undefined): IndexedFile["status"] {
+  switch ((status || "").toLowerCase()) {
+    case "indexed":
+      return "Indexed";
+    case "failed":
+    case "error":
+      return "Error";
+    default:
+      return "Processing";
+  }
+}
+
+/**
+ * Builds a Storage object key that cannot escape the caller's `<user id>/` folder (which the
+ * Storage RLS policies key on) and contains only URL/key-safe characters.
+ */
+export function buildStoragePath(userId: string, fileName: string, now: number = Date.now()): string {
+  const base = fileName.split(/[\\/]/).pop() || "";
+  const safe = base
+    .normalize("NFKC")
+    .replace(/[^A-Za-z0-9._-]+/g, "_")
+    .replace(/^[._]+/, "")
+    .slice(-120);
+  return `${userId}/${now}_${safe || "file"}`;
 }
 
 export class ApiClient {
@@ -132,6 +287,18 @@ export class ApiClient {
   }
 
   async search(query: string, options: SearchOptions = {}): Promise<SearchResponse> {
+    // 1. Compile. Syntax/semantic errors never reach the database.
+    const pageSize = options.limit ?? 10;
+    const page = Math.max(0, options.page ?? 0);
+    const compileOptions: CompileOptions = {
+      uiFilters: { kind: options.kind ?? null, type: options.type ?? null },
+      mode: options.mode ?? "hybrid",
+      pageSize,
+      offset: page * pageSize,
+    };
+    let compilation = compile(query, compileOptions);
+    if (!compilation.ok) throw new QueryCompileError(compilation);
+
     if (isSupabaseConfigured()) {
       const supabase = getSupabaseClient();
       if (!supabase) {
@@ -140,149 +307,84 @@ export class ApiClient {
 
       const user = await this.ensureUserSession(supabase);
       const t0 = performance.now();
-      const trace = compileQueryTrace(query);
-      const plan = trace.optimizedIr;
+      const { embedText } = await import("./embeddings/web-embedder");
 
-      const embedding = options.mode === "lexical"
-        ? null
-        : await (await import("./embeddings/web-embedder")).embedText(plan.semanticQuery || query);
+      const execute = async (c: Compilation) => {
+        const out = c.output!;
+        const embedding = out.embeddingText ? await embedText(out.embeddingText) : null;
+        // 2. Execute exactly the code-generated RPC arguments (bound parameters, no SQL text).
+        return supabase.rpc(out.rpc, { ...out.args, query_embedding: embedding });
+      };
 
-      interface SupabaseChunkRow {
-        chunk_id: string;
-        document_id: string;
-        file_name: string;
-        storage_path: string;
-        file_type: string;
-        source_kind: SourceKind;
-        chunk_text: string;
-        page_number?: number;
-        line_start?: number;
-        line_end?: number;
-        symbol_name?: string;
-        symbol_kind?: string;
-        language?: string;
-        identifiers?: string[];
-        lexical_rank?: number;
-        vector_rank?: number;
-        rrf_score: number;
-      }
-
-      const rpcKind = options.kind && options.kind !== "all" ? options.kind : null;
-      const rpcLang = (plan.filters.language as string) || null;
-      const rpcSymbol = (plan.filters.symbol_kind as string) || null;
-
-      const { data: initialData, error } = await supabase.rpc("hybrid_search_rrf", {
-        query_text: plan.lexicalQuery || query,
-        query_embedding: embedding,
-        match_limit: options.limit || plan.limit || 10,
-        filter_kind: rpcKind,
-        filter_language: rpcLang,
-        filter_symbol: rpcSymbol,
-        rrf_k: 60,
-        search_mode: options.mode || "hybrid",
-      });
-      let data = initialData;
-
-      // Search fallback: if narrow compiler filters produced 0 results, retry without language/symbol filters
-      if (!error && (!data || (data as unknown[]).length === 0) && (rpcLang || rpcSymbol)) {
-        const fallbackRes = await supabase.rpc("hybrid_search_rrf", {
-          query_text: query,
-          query_embedding: embedding,
-          match_limit: options.limit || plan.limit || 10,
-          filter_kind: rpcKind,
-          filter_language: null,
-          filter_symbol: null,
-          rrf_k: 60,
-          search_mode: options.mode || "hybrid",
-        });
-        if (!fallbackRes.error && fallbackRes.data && (fallbackRes.data as unknown[]).length > 0) {
-          data = fallbackRes.data;
-        }
-      }
-
+      const first = await execute(compilation);
+      const { error } = first;
+      let data = first.data;
       if (error) {
-        throw new ApiError(`Search query execution failed: ${error.message}`, 500);
+        const hint = /hybrid_search_rrf|function/i.test(error.message)
+          ? " Apply supabase/migrations/20261126_search_v2.sql to this project."
+          : "";
+        throw new ApiError(`Search query execution failed: ${error.message}.${hint}`, 500);
+      }
+
+      // 3. Relaxation: constraints the compiler *inferred* from words ("python functions")
+      // are dropped once when they match nothing. Explicit field:value and UI filters are
+      // never relaxed. The response says which constraints were relaxed.
+      let relaxedFilters: ResolvedFilter[] = [];
+      const inferred = compilation.optimizedIr!.filters.filter((f) => f.origin === "keyword");
+      if ((!data || (data as unknown[]).length === 0) && page === 0 && inferred.length > 0) {
+        const relaxed = relaxInferredFilters(compilation, compileOptions);
+        if (relaxed) {
+          const retry = await execute(relaxed);
+          if (!retry.error && retry.data && (retry.data as unknown[]).length > 0) {
+            data = retry.data;
+            relaxedFilters = inferred;
+            compilation = relaxed;
+          }
+        }
       }
 
       const rows = (data || []) as SupabaseChunkRow[];
       const latencyMs = +(performance.now() - t0).toFixed(1);
+      const k = compilation.optimizedIr!.fusion.k;
+      const offset = compilation.output!.args.match_offset;
+      const results = rows.map((row, i) => toSearchResult(row, k, offset + i + 1));
 
-      const results: SearchResult[] = rows.map((row) => {
-        const title = row.symbol_name || row.file_name;
-        const location =
-          row.source_kind === "code" && row.line_start && row.line_end
-            ? `Lines ${row.line_start}–${row.line_end}${row.symbol_name ? ` · ${row.symbol_kind || "Symbol"} \`${row.symbol_name}\`` : ""}`
-            : row.page_number
-            ? `Page ${row.page_number}`
-            : "Section";
-
-        const tags: string[] = [];
-        if (row.language) tags.push(row.language);
-        if (row.symbol_kind) tags.push(row.symbol_kind);
-        if (row.identifiers && row.identifiers.length > 0) {
-          tags.push(...row.identifiers.slice(0, 3));
-        }
-
-        let matchType: "hybrid" | "semantic" | "lexical" = "hybrid";
-        if (row.lexical_rank && !row.vector_rank) matchType = "lexical";
-        else if (!row.lexical_rank && row.vector_rank) matchType = "semantic";
-
-        const description =
-          row.lexical_rank && row.vector_rank
-            ? `Lexical rank #${row.lexical_rank} · Vector rank #${row.vector_rank}`
-            : row.lexical_rank
-            ? `Lexical rank #${row.lexical_rank}`
-            : `Vector rank #${row.vector_rank}`;
-
-        return {
-          id: `chunk-${row.chunk_id}`,
-          title,
-          path: row.storage_path || row.file_name,
-          kind: row.source_kind || "document",
-          type: mapSourceType(row.file_type),
-          description,
-          preview: row.chunk_text,
-          location,
-          language: row.language,
-          symbol: row.symbol_name,
-          score: +row.rrf_score.toFixed(4),
-          lexicalRank: row.lexical_rank,
-          semanticRank: row.vector_rank,
-          matchType,
-          updated: "Indexed",
-          tags,
-        };
-      });
-
-      // Record to search_history in background
+      // Search history is secondary: a failed insert must not discard results.
       if (user.id) {
-        const { error: historyError } = await supabase.from("search_history").insert({
-          user_id: user.id,
-          query_text: query,
-          mode: options.mode || "hybrid",
-          match_count: results.length,
-          latency_ms: latencyMs,
-          filters: plan.filters,
-        });
-        if (historyError) {
-          throw new ApiError(`Search succeeded but history could not be saved: ${historyError.message}`);
+        try {
+          const { error: historyError } = await supabase.from("search_history").insert({
+            user_id: user.id,
+            query_text: query,
+            mode: compileOptions.mode,
+            match_count: rows.length > 0 ? Number(rows[0].candidate_count ?? rows.length) : 0,
+            latency_ms: latencyMs,
+            filters: Object.fromEntries(compilation.optimizedIr!.filters.map((f) => [f.field, f.value])),
+          });
+          if (historyError) {
+            console.warn(`Search history could not be saved: ${historyError.message}`);
+          }
+        } catch (historyErr) {
+          console.warn("Search history could not be saved:", historyErr);
         }
       }
 
       return {
         results,
         latencyMs,
-        trace,
-        totalHits: results.length,
+        compilation,
+        totalHits: rows.length > 0 ? Number(rows[0].candidate_count ?? rows.length) : 0,
+        page,
+        pageSize: compilation.output!.args.match_limit,
+        relaxedFilters,
       };
     }
 
     return this.request<SearchResponse>();
   }
 
-  explain(query: string): Promise<CompilerTrace> {
+  explain(query: string, options: CompileOptions = {}): Promise<Compilation> {
     // The TypeScript compiler runs locally; no API server is required.
-    return Promise.resolve(compileQueryTrace(query));
+    return Promise.resolve(compile(query, options));
   }
 
   async listFiles(): Promise<IndexedFile[]> {
@@ -320,7 +422,7 @@ export class ApiClient {
         size: formatBytes(d.file_size || 0),
         rawSize: d.file_size || 0,
         chunks: d.chunk_count || 0,
-        status: "Indexed",
+        status: mapDocumentStatus(d.status),
         updated: new Date(d.created_at).toLocaleDateString(),
       }));
     }
@@ -328,11 +430,19 @@ export class ApiClient {
     return this.request<IndexedFile[]>();
   }
 
-  async uploadFiles(files: File[]): Promise<{ uploaded: unknown[]; totalFilesIndexed: number }> {
+  async uploadFiles(files: File[]): Promise<{ uploaded: UploadOutcome[]; totalFilesIndexed: number }> {
     if (isSupabaseConfigured()) {
       const supabase = getSupabaseClient();
       if (!supabase) {
         throw new ApiError("Supabase client not initialized", null, true);
+      }
+
+      // Enforce the same rules as the UI pre-check for every caller (drag-and-drop, palette, …).
+      const { rejected } = validateUploads(files);
+      if (rejected.length > 0) {
+        throw new ApiError(
+          `Upload rejected: ${rejected.map((r) => `${r.name} (${r.reason})`).join(", ")}`
+        );
       }
 
       const user = await this.ensureUserSession(supabase);
@@ -340,9 +450,23 @@ export class ApiClient {
       const { extractFileInBrowser } = await import("./extractors/client-extractors");
       const { embedBatch } = await import("./embeddings/web-embedder");
 
-      const uploadedResults = [];
+      const uploadedResults: UploadOutcome[] = [];
 
       for (const file of files) {
+        // 0. Duplicate / changed-document detection by content hash.
+        const contentHash = await sha256Hex(file);
+        const { data: existing, error: existingError } = await supabase
+          .from("documents")
+          .select("id, storage_path, content_hash")
+          .eq("file_name", file.name);
+        if (existingError) throw new ApiError(`Could not check for existing copies: ${existingError.message}`);
+        const previous = (existing || []) as Array<{ id: string; storage_path: string; content_hash: string | null }>;
+        const same = previous.find((d) => d.content_hash === contentHash);
+        if (same) {
+          uploadedResults.push({ id: same.id, name: file.name, chunks: 0, outcome: "unchanged" });
+          continue;
+        }
+
         // 1. Extract file in browser
         const extracted = await extractFileInBrowser(file);
         if (!extracted.chunks || extracted.chunks.length === 0) {
@@ -352,10 +476,10 @@ export class ApiClient {
         }
 
         // 2. Upload file to Supabase Storage
-        const storagePath = `${user.id}/${Date.now()}_${file.name}`;
+        const storagePath = buildStoragePath(user.id, file.name);
         const { error: storageError } = await supabase.storage
           .from("documents")
-          .upload(storagePath, file, { upsert: true });
+          .upload(storagePath, file, { upsert: false });
 
         if (storageError) {
           throw new ApiError(`Storage upload failed: ${storageError.message}`);
@@ -372,6 +496,7 @@ export class ApiClient {
             file_size: file.size,
             chunk_count: extracted.chunks.length,
             content_kind: extracted.contentKind,
+            content_hash: contentHash,
             status: "processing",
           })
           .select("id")
@@ -409,12 +534,17 @@ export class ApiClient {
             embedding: embeddings[idx],
           }));
 
-          const { error: chunkError } = await supabase
-            .from("document_chunks")
-            .insert(chunkRows);
+          // Insert in bounded batches: each row carries a 384-D vector, so one request for a
+          // large document can exceed request-size limits. A failed batch triggers the
+          // cleanup below, which removes every chunk of this document.
+          for (let start = 0; start < chunkRows.length; start += CHUNK_INSERT_BATCH_SIZE) {
+            const { error: chunkError } = await supabase
+              .from("document_chunks")
+              .insert(chunkRows.slice(start, start + CHUNK_INSERT_BATCH_SIZE));
 
-          if (chunkError) {
-            throw new ApiError(`Chunk insertion failed: ${chunkError.message}`);
+            if (chunkError) {
+              throw new ApiError(`Chunk insertion failed: ${chunkError.message}`);
+            }
           }
 
           const { error: statusError } = await supabase
@@ -427,7 +557,17 @@ export class ApiClient {
             throw new ApiError(`Indexed chunks but could not update document status: ${statusError.message}`);
           }
 
-          uploadedResults.push({ id: docRecord.id, name: file.name, chunks: chunkRows.length });
+          // A changed file replaces its earlier version once the new one is fully indexed.
+          for (const old of previous) {
+            const { error: oldError } = await supabase.from("documents").delete().eq("id", old.id);
+            if (!oldError) await supabase.storage.from("documents").remove([old.storage_path]);
+          }
+          uploadedResults.push({
+            id: docRecord.id,
+            name: file.name,
+            chunks: chunkRows.length,
+            outcome: previous.length > 0 ? "replaced" : "indexed",
+          });
         } catch (uploadErr) {
           // Clean up partial chunks and document record on failure
           try {
@@ -455,6 +595,27 @@ export class ApiClient {
     return this.request();
   }
 
+  /** First indexed chunk(s) of a library document, fetched on demand for the preview modal. */
+  async getFilePreview(fileId: string, maxChunks = 3): Promise<string> {
+    if (isSupabaseConfigured()) {
+      const supabase = getSupabaseClient();
+      if (!supabase) throw new ApiError("Supabase client failed to initialize", null, true);
+
+      await this.ensureUserSession(supabase);
+      const { data, error } = await supabase
+        .from("document_chunks")
+        .select("chunk_text, chunk_index")
+        .eq("document_id", fileId)
+        .order("chunk_index", { ascending: true })
+        .limit(maxChunks);
+      if (error) throw new ApiError(`Failed to load preview: ${error.message}`);
+      const rows = (data || []) as { chunk_text: string }[];
+      return rows.map((r) => r.chunk_text).join("\n\n…\n\n");
+    }
+
+    return this.request<string>();
+  }
+
   async deleteFile(fileId: string): Promise<{ deleted: string; status: string }> {
     if (isSupabaseConfigured()) {
       const supabase = getSupabaseClient();
@@ -466,11 +627,17 @@ export class ApiClient {
       const { data: document, error: lookupError } = await supabase
         .from("documents").select("storage_path").eq("id", fileId).single();
       if (lookupError) throw new ApiError(`Failed to find document: ${lookupError.message}`);
-      const { error: storageError } = await supabase.storage.from("documents").remove([document.storage_path]);
-      if (storageError) throw new ApiError(`Failed to remove stored file: ${storageError.message}`);
+      // Delete the database row first (chunks cascade). If that fails nothing has changed;
+      // removing the Storage object first used to leave a listed document whose file was gone.
       const { error } = await supabase.from("documents").delete().eq("id", fileId);
       if (error) {
         throw new ApiError(`Failed to delete document: ${error.message}`);
+      }
+      const { error: storageError } = await supabase.storage.from("documents").remove([document.storage_path]);
+      if (storageError) {
+        // The document is already gone from the index; report the leftover private object.
+        console.warn(`Document deleted but stored file cleanup failed: ${storageError.message}`);
+        return { deleted: fileId, status: "storage_cleanup_failed" };
       }
 
       return { deleted: fileId, status: "success" };
@@ -543,6 +710,36 @@ export class ApiClient {
       }
 
       await this.ensureUserSession(supabase);
+
+      // Preferred: aggregate in the database (get_usage_analytics, RLS-scoped).
+      const { data: agg, error: aggError } = await supabase.rpc("get_usage_analytics");
+      if (!aggError && agg && typeof agg === "object") {
+        const a = agg as {
+          total_documents?: number;
+          total_code_files?: number;
+          total_chunks?: number;
+          total_searches?: number;
+          avg_latency_ms?: number;
+          mode_breakdown?: Record<string, number>;
+        };
+        return {
+          totalDocuments: Number(a.total_documents ?? 0),
+          totalCodeFiles: Number(a.total_code_files ?? 0),
+          totalChunks: Number(a.total_chunks ?? 0),
+          totalSearches: Number(a.total_searches ?? 0),
+          avgLatencyMs: +Number(a.avg_latency_ms ?? 0).toFixed(1),
+          ftsStatus: "Online",
+          faissStatus: "Online",
+          embeddingModel: "Xenova/all-MiniLM-L6-v2 (Client ONNX 384-D)",
+          precisionAt1: 0,
+          precisionAt5: 0,
+          recallAt5: 0,
+          mrrScore: 0,
+          modeBreakdown: { hybrid: 0, semantic: 0, lexical: 0, ...(a.mode_breakdown || {}) },
+        };
+      }
+
+      // Fallback for databases where 20261125_audit_remediation.sql is not applied yet.
       const [docsRes, chunksRes, histRes] = await Promise.all([
         supabase.from("documents").select("content_kind"),
         supabase.from("document_chunks").select("id", { count: "exact", head: true }),
