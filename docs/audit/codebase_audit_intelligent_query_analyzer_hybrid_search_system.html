@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Codebase Audit — Intelligent Query Analyzer &amp; Hybrid Search System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* Utilitarian · engineering codebase audit · compact answer-first hero with metric strip · sections A–J mapped to takeaway-driven arc · IBM Plex Sans + IBM Plex Mono · crisp white (#FFFFFF) + cobalt (#1D4ED8/#1E3A8A) + crimson (#B91C1C/#991B1B) · 0px radius · hero metric strip emphasis · split-brain SVG architecture diagram · horizontal stacked bar + horizontal readiness bar */
+
+    :root {
+      --paper: #FFFFFF;
+      --ink: #0F172A;
+      --ink2: #334155;
+      --mute: #475569;
+      --hair: #CBD5E1;
+      --accent: #1D4ED8;
+      --accent-text: #1E3A8A;
+      --accent-2: #B91C1C;
+      --accent-2-text: #991B1B;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 68px clamp(24px, 10.4vw, 112px) 92px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    /* Fluid 12-column editorial grid */
+    .page-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+
+    .span-12 { grid-column: 1 / -1; }
+    .span-10 { grid-column: 1 / span 10; }
+    .span-8  { grid-column: 1 / span 8; }
+    .span-6  { grid-column: span 6; }
+    .span-4  { grid-column: span 4; }
+    .col-1-4 { grid-column: 1 / span 4; }
+    .col-5-12 { grid-column: 5 / span 8; }
+
+    .measure {
+      max-width: 68ch;
+    }
+
+    /* Typography */
+    h1 {
+      margin: 0 0 20px;
+      font-size: clamp(36px, 4.4vw, 52px);
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .deck {
+      margin: 0 0 36px;
+      font-size: 19px;
+      line-height: 1.5;
+      color: var(--ink2);
+      max-width: 66ch;
+      text-wrap: pretty;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: clamp(24px, 2.4vw, 31px);
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 18px;
+      line-height: 1.3;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 16px;
+      font-size: 16px;
+      line-height: 1.62;
+      color: var(--ink2);
+    }
+
+    p strong, li strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    code {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--ink);
+      background: #F1F5F9;
+      padding: 1px 5px;
+    }
+
+    /* Section rhythm */
+    .sec {
+      margin-top: 66px;
+      padding-top: 28px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .sec-first {
+      margin-top: 48px;
+      padding-top: 28px;
+      border-top: 2px solid var(--ink);
+    }
+
+    /* Hero metric strip (emphasis moment) */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      padding: 24px 0;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--hair);
+      margin-bottom: 32px;
+    }
+
+    .metric-val {
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: clamp(36px, 4vw, 52px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .metric-val.critical {
+      color: var(--accent-2-text);
+    }
+
+    .metric-val.accent {
+      color: var(--accent-text);
+    }
+
+    .metric-label {
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 1.35;
+      color: var(--ink2);
+    }
+
+    /* Open multi-column strips */
+    .strip-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+      margin-top: 20px;
+    }
+
+    .strip-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+      margin-top: 20px;
+    }
+
+    .strip-col {
+      padding-top: 14px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .strip-col h3 {
+      margin-top: 0;
+    }
+
+    /* Full-bleed dark analytical band (max 1) */
+    .band-dark {
+      margin: 66px calc(-1 * clamp(24px, 10.4vw, 112px)) 0;
+      padding: 52px clamp(24px, 10.4vw, 112px);
+      background: #0F172A;
+      color: #F8FAFC;
+    }
+
+    .band-dark h2, .band-dark h3 {
+      color: #FFFFFF;
+    }
+
+    .band-dark p, .band-dark li {
+      color: #E2E8F0;
+    }
+
+    .band-dark strong {
+      color: #FFFFFF;
+    }
+
+    .band-dark code {
+      background: #1E293B;
+      color: #F8FAFC;
+    }
+
+    .band-dark .strip-col {
+      border-top-color: #334155;
+    }
+
+    /* Pull quote / verdict callout */
+    blockquote {
+      margin: 28px 0;
+      padding: 4px 0 4px 24px;
+      border-left: 3px solid var(--accent);
+      font-size: 22px;
+      line-height: 1.4;
+      font-weight: 500;
+      color: var(--ink);
+      max-width: 58ch;
+      text-wrap: pretty;
+    }
+
+    /* Lists */
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      color: var(--ink2);
+    }
+
+    li {
+      margin-bottom: 10px;
+      line-height: 1.58;
+    }
+
+    .clean-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .clean-list li {
+      padding: 12px 0;
+      border-bottom: 1px solid #E2E8F0;
+      margin-bottom: 0;
+    }
+
+    .clean-list li:last-child {
+      border-bottom: none;
+    }
+
+    /* Open tables (max 3) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 20px 0 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--ink2);
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 12px 10px 0;
+      border-bottom: 2px solid var(--ink);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      vertical-align: bottom;
+    }
+
+    tbody td {
+      padding: 11px 12px 11px 0;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: top;
+    }
+
+    .num, .nowrap {
+      white-space: nowrap;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12.5px;
+    }
+
+    /* Inline status / severity text markers (high contrast AAA, no boxes) */
+    .sev-p0 { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 700; color: var(--accent-2-text); white-space: nowrap; }
+    .sev-p1 { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 700; color: #9A3412; white-space: nowrap; }
+    .sev-p2 { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; color: var(--accent-text); white-space: nowrap; }
+    .sev-p3 { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; color: var(--mute); white-space: nowrap; }
+
+    .st-work { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; color: #166534; white-space: nowrap; }
+    .st-part { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; color: #9A3412; white-space: nowrap; }
+    .st-brok { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 700; color: var(--accent-2-text); white-space: nowrap; }
+    .st-none { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; color: var(--mute); white-space: nowrap; }
+
+    /* Figures & SVGs */
+    figure {
+      margin: 28px 0 12px;
+      padding: 0;
+    }
+
+    .fig-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 12px;
+      line-height: 1.3;
+    }
+
+    figcaption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--mute);
+      line-height: 1.45;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Roadmap phases */
+    .phase-row {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 24px;
+      padding: 18px 0;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .phase-row:last-child {
+      border-bottom: none;
+    }
+
+    .phase-label {
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .phase-sub {
+      font-size: 13px;
+      color: var(--mute);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .strip-3, .strip-2 { grid-template-columns: 1fr; }
+      .col-1-4, .col-5-12, .span-8, .span-10 { grid-column: 1 / -1; }
+      .phase-row { grid-template-columns: 1fr; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO & SECTION A: EXECUTIVE SUMMARY -->
+  <header class="page-grid">
+    <div class="span-10">
+      <h1>Not production-ready: three broken SQL migrations and a split-brain architecture block deployment</h1>
+      <p class="deck">
+        Read-only audit of all 108 files in <code>intelligent-query-analyzer-and-search-system</code> as of November 25, 2026. The repository ships a Next.js + Supabase web application alongside a completely detached Python CLI (<code>semantic_search/</code>), with 28 confirmed bugs (3 P0, 13 P1) and unverified frontend builds due to missing <code>node_modules</code> in this offline environment.
+      </p>
+    </div>
+
+    <div class="span-12 metric-strip">
+      <div>
+        <div class="metric-val critical">3 P0</div>
+        <div class="metric-label">Migration-breaking SQL defects block clean Supabase deployment</div>
+      </div>
+      <div>
+        <div class="metric-val accent">28</div>
+        <div class="metric-label">Confirmed bugs across SQL (5), API/lib (8), UI (8), and Python (7)</div>
+      </div>
+      <div>
+        <div class="metric-val">108</div>
+        <div class="metric-label">Total files audited (including 11 overlapping root markdown reports)</div>
+      </div>
+      <div>
+        <div class="metric-val">6 / 32</div>
+        <div class="metric-label">Features verified fully working; 18 partial, 3 broken, 4 blocked</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- A. EXECUTIVE SUMMARY -->
+    <section class="span-12 sec-first">
+      <div class="page-grid">
+        <div class="col-1-4">
+          <h2>Executive summary and system architecture</h2>
+          <p>
+            The project exhibits a <strong>split-brain architecture</strong>. The live web app runs entirely in the browser against Supabase (PostgreSQL + pgvector + Storage) with zero FastAPI server, while <code>semantic_search/</code> remains a standalone Python CLI using SQLite FTS5 and FAISS.
+          </p>
+        </div>
+        <div class="col-5-12">
+          <p class="measure">
+            Core concepts — a multi-stage natural-language query compiler paired with Reciprocal Rank Fusion (RRF) hybrid search — are thoughtfully designed, and there are zero hardcoded secrets or SQL injection vulnerabilities. However, the application is <strong>not production-ready</strong> for four concrete reasons:
+          </p>
+          <ul class="measure">
+            <li><strong>Broken database migrations (P0):</strong> <code>supabase/migrations/20261123_supabase_native_runtime.sql</code> contains invalid PostgreSQL single-dollar quoting (<code>do $ ... end $;</code>), references <code>extensions.vector(384)</code> while <code>20261121</code> installs <code>vector</code> in <code>public</code>, and leaves two conflicting <code>hybrid_search_rrf</code> overloads active simultaneously.</li>
+            <li><strong>Silent runtime failures in core user flows (P1):</strong> Real PDF extraction silently fails because <code>pako</code> is undeclared in <code>package.json</code> and loaded via <code>require("pako")</code>; library file previews always render <code>[No preview available]</code>; and changing any setting while in <code>system</code> theme is silently dropped on reload due to an early <code>return</code> in <code>SearchWorkspace</code>.</li>
+            <li><strong>Unenforced server-side security &amp; abuse controls:</strong> Anonymous Supabase sessions auto-mint with no rate limit or storage quota, the <code>documents</code> bucket enforces no server-side MIME or size caps, <code>hybrid_search_rrf</code> remains executable by <code>PUBLIC/anon</code>, and chunk inserts lack parent-document ownership checks.</li>
+            <li><strong>Severe index &amp; network inefficiencies:</strong> <code>hybrid_search_rrf</code> bypasses the GIN index on <code>document_chunks.fts</code> by recomputing <code>to_tsvector()</code> on every row, and every view switch in React fires 6 Supabase queries (including full-table downloads for client-side analytics).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Architecture SVG Diagram -->
+      <figure>
+        <div class="fig-title">Two disconnected runtimes share one repository with zero bridge between them</div>
+        <svg viewBox="0 0 680 310" role="img" aria-label="Architecture diagram showing live Next.js and Supabase runtime detached from local Python CLI">
+          <!-- Live Web Path -->
+          <rect x="12" y="16" width="656" height="148" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+          <text x="26" y="38" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="700" fill="#1E3A8A">Live Web Runtime (Next.js 15 App Router + Supabase)</text>
+
+          <rect x="26" y="54" width="142" height="92" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5" />
+          <text x="36" y="76" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">Browser UI</text>
+          <text x="36" y="96" font-family="IBM Plex Mono, monospace" font-size="12" fill="#334155">8 views in</text>
+          <text x="36" y="113" font-family="IBM Plex Mono, monospace" font-size="12" fill="#334155">page.tsx SPA</text>
+          <text x="36" y="130" font-family="IBM Plex Mono, monospace" font-size="12" fill="#475569">No URL routing</text>
+
+          <line x1="168" y1="100" x2="196" y2="100" stroke="#1D4ED8" stroke-width="1.5" />
+          <polygon points="196,95 205,100 196,105" fill="#1D4ED8" />
+
+          <rect x="206" y="54" width="204" height="92" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5" />
+          <text x="216" y="76" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">Client Logic (Main Thread)</text>
+          <text x="216" y="96" font-family="IBM Plex Mono, monospace" font-size="12" fill="#334155">TS 7-stage compiler</text>
+          <text x="216" y="113" font-family="IBM Plex Mono, monospace" font-size="12" fill="#334155">ONNX MiniLM 384-D</text>
+          <text x="216" y="130" font-family="IBM Plex Mono, monospace" font-size="12" fill="#991B1B">PDF/DOCX extractors</text>
+
+          <line x1="410" y1="100" x2="438" y2="100" stroke="#1D4ED8" stroke-width="1.5" />
+          <polygon points="438,95 447,100 438,105" fill="#1D4ED8" />
+
+          <rect x="448" y="54" width="206" height="92" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.5" />
+          <text x="458" y="76" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">Supabase (PostgREST)</text>
+          <text x="458" y="96" font-family="IBM Plex Mono, monospace" font-size="12" fill="#334155">Anon Auth + RLS (2x)</text>
+          <text x="458" y="113" font-family="IBM Plex Mono, monospace" font-size="12" fill="#991B1B">hybrid_search_rrf (2x)</text>
+          <text x="458" y="130" font-family="IBM Plex Mono, monospace" font-size="12" fill="#334155">Storage bucket: docs</text>
+
+          <!-- Detached Python Path -->
+          <rect x="12" y="184" width="656" height="114" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1" stroke-dasharray="5 4" />
+          <text x="26" y="206" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="700" fill="#475569">Detached Local Python CLI (semantic_search/ — Unused by Web App)</text>
+
+          <rect x="26" y="220" width="176" height="64" fill="#F8FAFC" stroke="#64748B" stroke-width="1" />
+          <text x="36" y="242" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">CLI (argparse)</text>
+          <text x="36" y="262" font-family="IBM Plex Mono, monospace" font-size="12" fill="#475569">explain / index / search</text>
+
+          <line x1="202" y1="252" x2="230" y2="252" stroke="#64748B" stroke-width="1.5" />
+          <polygon points="230,247 239,252 230,257" fill="#64748B" />
+
+          <rect x="240" y="220" width="194" height="64" fill="#F8FAFC" stroke="#64748B" stroke-width="1" />
+          <text x="250" y="242" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">5-Stage Python Compiler</text>
+          <text x="250" y="262" font-family="IBM Plex Mono, monospace" font-size="12" fill="#475569">PyMuPDF + tree-sitter</text>
+
+          <line x1="434" y1="252" x2="462" y2="252" stroke="#64748B" stroke-width="1.5" />
+          <polygon points="462,247 471,252 462,257" fill="#64748B" />
+
+          <rect x="472" y="220" width="182" height="64" fill="#F8FAFC" stroke="#64748B" stroke-width="1" />
+          <text x="482" y="242" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">Local Hybrid Index</text>
+          <text x="482" y="262" font-family="IBM Plex Mono, monospace" font-size="12" fill="#475569">SQLite FTS5 + FAISS</text>
+        </svg>
+        <figcaption>Verified across <code>frontend/src/</code>, <code>supabase/migrations/</code>, and <code>semantic_search/</code>. No HTTP API or FastAPI server exists in the repository, though multiple UI views still display SQLite FTS5 and FAISS labels.</figcaption>
+      </figure>
+    </section>
+
+    <!-- B. COMPLETE FEATURE INVENTORY -->
+    <section class="span-12 sec">
+      <h2>Complete feature inventory: 18 of 32 features are only partially working</h2>
+      <p class="measure">
+        Every user-facing view, modal, API operation, database migration, and Python CLI module was traced end-to-end from UI or CLI entry through backend execution and storage. No feature is marked working solely because its UI renders.
+      </p>
+
+      <!-- Chart 2: Feature Readiness Horizontal Bar Chart -->
+      <figure>
+        <div class="fig-title">Over half of audited features have functional gaps, broken paths, or unverified dependencies</div>
+        <svg viewBox="0 0 680 310" role="img" aria-label="Horizontal bar chart showing 32 features by status: 18 Partially Working, 6 Working, 4 Not Verified, 3 Broken, 1 Not Implemented">
+          <!-- Vertical gridlines -->
+          <line x1="175" y1="24" x2="175" y2="262" stroke="#CBD5E1" stroke-width="1" />
+          <line x1="275" y1="24" x2="275" y2="262" stroke="#E2E8F0" stroke-width="1" />
+          <line x1="375" y1="24" x2="375" y2="262" stroke="#E2E8F0" stroke-width="1" />
+          <line x1="475" y1="24" x2="475" y2="262" stroke="#E2E8F0" stroke-width="1" />
+          <line x1="575" y1="24" x2="575" y2="262" stroke="#E2E8F0" stroke-width="1" />
+
+          <!-- Axis ticks (scale: 20px per feature, max 20 = 400px) -->
+          <text x="175" y="286" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">0</text>
+          <text x="275" y="286" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">5</text>
+          <text x="375" y="286" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">10</text>
+          <text x="475" y="286" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">15</text>
+          <text x="575" y="286" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">20</text>
+          <text x="375" y="305" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#475569">Number of audited features (n = 32)</text>
+
+          <!-- Row 1: Partially Working (18 -> 360px) -->
+          <text x="163" y="56" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Partially Working</text>
+          <rect x="175" y="36" width="360" height="28" fill="#1D4ED8" />
+          <text x="545" y="56" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#1E3A8A">18 (56%)</text>
+
+          <!-- Row 2: Working (6 -> 120px) -->
+          <text x="163" y="104" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Working</text>
+          <rect x="175" y="84" width="120" height="28" fill="#15803D" />
+          <text x="305" y="104" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#166534">6 (19%)</text>
+
+          <!-- Row 3: Not Verified (4 -> 80px) -->
+          <text x="163" y="152" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Not Verified</text>
+          <rect x="175" y="132" width="80" height="28" fill="#64748B" />
+          <text x="265" y="152" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#334155">4 (13%)</text>
+
+          <!-- Row 4: Broken (3 -> 60px) -->
+          <text x="163" y="200" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Broken</text>
+          <rect x="175" y="180" width="60" height="28" fill="#B91C1C" />
+          <text x="245" y="200" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#991B1B">3 (9%)</text>
+
+          <!-- Row 5: Not Implemented (1 -> 20px) -->
+          <text x="163" y="248" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Not Implemented</text>
+          <rect x="175" y="228" width="20" height="28" fill="#94A3B8" />
+          <text x="205" y="248" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#475569">1 (3%)</text>
+        </svg>
+        <figcaption>Feature classification across all 32 end-to-end capabilities (Frontend UI, Client Logic/Supabase API, SQL Migrations, and Python CLI).</figcaption>
+      </figure>
+
+      <!-- Table 1: Complete Feature Inventory -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature / Capability</th>
+              <th>Layer &amp; Key Files</th>
+              <th>Status</th>
+              <th>End-to-End Verification Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Skip-to-content &amp; Keyboard Shortcuts</strong></td>
+              <td><code>search-workspace.tsx:151-170,313</code></td>
+              <td class="st-work">Working</td>
+              <td>Skip link targets <code>#main-content</code>; <code>Ctrl/Cmd+K</code> toggles palette; <code>Escape</code> closes modals and mobile drawer.</td>
+            </tr>
+            <tr>
+              <td><strong>Sidebar Nav &amp; Mobile Drawer</strong></td>
+              <td><code>shell/sidebar.tsx:59-196</code></td>
+              <td class="st-work">Working</td>
+              <td>Switches all 8 views via <code>startTransition</code>, renders live file count badge, collapses on desktop, drawers below 900px.</td>
+            </tr>
+            <tr>
+              <td><strong>Header Breadcrumb &amp; Health Popover</strong></td>
+              <td><code>shell/header.tsx:79-191</code></td>
+              <td class="st-work">Working</td>
+              <td>Displays online/offline/checking status, chunk count, embedding model, and manual re-check button.</td>
+            </tr>
+            <tr>
+              <td><strong>Search Result Preview Modal</strong></td>
+              <td><code>modals/preview-modal.tsx:21-220</code></td>
+              <td class="st-work">Working</td>
+              <td>Displays title, path, location, RRF score, snippet, and copy action (minor 2s copied-state leak on item switch).</td>
+            </tr>
+            <tr>
+              <td><strong>Toast Notification System</strong></td>
+              <td><code>ui/toast.tsx:15-73</code></td>
+              <td class="st-work">Working</td>
+              <td>Accessible live region with 4s/8s auto-dismiss; misses <code>.toast-region</code> class on mobile viewports.</td>
+            </tr>
+            <tr>
+              <td><strong>Python AST Code Extraction</strong></td>
+              <td><code>semantic_search/processing/code.py:40-141</code></td>
+              <td class="st-work">Working</td>
+              <td>Empirically verified on <code>tests/fixtures/sample.py</code> (extracts classes, methods, functions, calls, line ranges).</td>
+            </tr>
+            <tr>
+              <td><strong>App Shell &amp; Theme Persistence</strong></td>
+              <td><code>app/layout.tsx</code>, <code>search-workspace.tsx:113-137</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Anti-FOUC boot works for dark/light, but <code>system</code> theme returns early before <code>localStorage.setItem</code>, losing all settings.</td>
+            </tr>
+            <tr>
+              <td><strong>Header Theme Toggle</strong></td>
+              <td><code>shell/header.tsx:115-123</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Works for explicit dark/light; broken when <code>theme === "system"</code> on a dark OS (shows Moon icon, click is a no-op).</td>
+            </tr>
+            <tr>
+              <td><strong>Offline Backend Banner</strong></td>
+              <td><code>shell/backend-banner.tsx</code>, <code>search-workspace.tsx:184</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Retry works, but stale files/history/metrics remain visible after going offline, contradicting banner copy.</td>
+            </tr>
+            <tr>
+              <td><strong>Command Palette</strong></td>
+              <td><code>shell/command-palette.tsx:28-245</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Direct search and preset filtering work; omits <code>Overview</code>, never filters view links, and lacks arrow-key navigation.</td>
+            </tr>
+            <tr>
+              <td><strong>Overview Dashboard</strong></td>
+              <td><code>views/overview-view.tsx:32-459</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Quick search, KPIs, and recent files work; cites legacy SQLite/FAISS, shows fallback <code>"Search completed"</code>, invalid flex <code>&lt;td&gt;</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Hybrid / Semantic / Lexical Search</strong></td>
+              <td><code>views/search-view.tsx</code>, <code>api-client.ts:134-281</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>RPC call, stale-response guard, and skeletons work; ignores compiler <code>content_kind</code>, throws on history insert error, and scans full FTS table.</td>
+            </tr>
+            <tr>
+              <td><strong>Voice Search Input</strong></td>
+              <td><code>views/search-view.tsx:118,125-166</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Wires Web Speech API; unmount doesn't clear handlers (late result navigates back) and captures stale <code>searchMode</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Search Filters &amp; Sort</strong></td>
+              <td><code>views/search-view.tsx:191-199</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Kind/type filters only filter client-side top-N results; never passed to <code>apiClient.search</code> RPC.</td>
+            </tr>
+            <tr>
+              <td><strong>Compiler Trace Drawer</strong></td>
+              <td><code>views/search-view.tsx:506-552</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Displays AST and optimized IR; "Full Analyzer View" passes live input <code>query</code> instead of <code>trace.sourceQuery</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Snippet Highlighting &amp; Copy Path</strong></td>
+              <td><code>lib/highlight.tsx</code>, <code>search-view.tsx:168-207</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>XSS-safe React highlighting; recomputes on every keystroke and copy timeout races on rapid multi-item clicks.</td>
+            </tr>
+            <tr>
+              <td><strong>Query Analyzer View (5 Tabs)</strong></td>
+              <td><code>views/analyzer-view.tsx:21-613</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Local TS compiler inspection works; AST tab claims Python dataclass, notice renders red error banner, tabs lack arrow-key ARIA.</td>
+            </tr>
+            <tr>
+              <td><strong>Compiler Pipeline View (7 Stages)</strong></td>
+              <td><code>views/pipeline-view.tsx:23-408</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Interactive stepper works; Stage 7 fabricates <code>14.8ms</code> and displays stale SQLite/FAISS index names.</td>
+            </tr>
+            <tr>
+              <td><strong>Document Upload, Extract &amp; Chunk</strong></td>
+              <td><code>library-view.tsx</code>, <code>api-client.ts:331-456</code>, <code>client-extractors.ts</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>TXT/code/DOCX work; FlateDecode PDF extraction silently fails (undeclared <code>pako</code>), drag-drop bypasses upload lock, <code>file.name</code> unsanitized.</td>
+            </tr>
+            <tr>
+              <td><strong>Library Filter, Status &amp; Delete</strong></td>
+              <td><code>library-view.tsx:41-56</code>, <code>api-client.ts:308,458</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>2-step delete works; status hardcoded to <code>"Indexed"</code>, 6s timer cancels during active delete, storage deleted before DB row.</td>
+            </tr>
+            <tr>
+              <td><strong>Search History View</strong></td>
+              <td><code>views/history-view.tsx:23-205</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Filter, re-run, and clear work; always displays <code>"Top Match: Matched"</code> (even on 0 hits) and hardcoded <code>badge-hybrid</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Analytics View (Operational KPIs)</strong></td>
+              <td><code>views/analytics-view.tsx:57-206</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>Live counts, latency, and mode bars work; downloads unbounded rows to aggregate client-side.</td>
+            </tr>
+            <tr>
+              <td><strong>Settings View (8 Preferences)</strong></td>
+              <td><code>views/settings-view.tsx:23-370</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>All 8 toggles affect UI; none persist while <code>theme === "system"</code>; copy mentions non-existent ranking thresholds.</td>
+            </tr>
+            <tr>
+              <td><strong>Python Query Compiler &amp; Processing</strong></td>
+              <td><code>semantic_search/compiler/*</code>, <code>processing/*</code></td>
+              <td class="st-part">Partially Working</td>
+              <td>9/9 compiler unit tests pass; fails on English words (<code>get/list/limit</code>), DOCX section hash collisions, and corrupt DOCX files.</td>
+            </tr>
+            <tr>
+              <td><strong>Library File Preview Modal</strong></td>
+              <td><code>modals/preview-modal.tsx:31-33</code>, <code>api-client.ts:306-325</code></td>
+              <td class="st-brok">Broken</td>
+              <td>Always displays <code>[No preview available for this file]</code> because <code>listFiles()</code> never fetches or populates <code>contentPreview</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Supabase Clean Migration Replay</strong></td>
+              <td><code>supabase/migrations/20261123_supabase_native_runtime.sql</code></td>
+              <td class="st-brok">Broken</td>
+              <td>Fails on PostgreSQL due to single-dollar <code>do $ ... end $;</code> syntax, <code>extensions.vector</code> schema mismatch, and un-dropped 7-param RPC.</td>
+            </tr>
+            <tr>
+              <td><strong>Python CLI (<code>--help</code> / <code>explain</code>)</strong></td>
+              <td><code>semantic_search/cli.py:9,11</code></td>
+              <td class="st-brok">Broken</td>
+              <td>Crashes on import with <code>ModuleNotFoundError: tree_sitter_java</code> even for commands that need zero native parsers.</td>
+            </tr>
+            <tr>
+              <td><strong>IR Quality Metrics (P@1, P@5, R@5, MRR)</strong></td>
+              <td><code>views/analytics-view.tsx:191</code>, <code>api-client.ts:582-585</code></td>
+              <td class="st-none">Not Implemented</td>
+              <td>UI honestly discloses metrics are unavailable; <code>api-client.ts</code> still populates stub <code>0</code> values.</td>
+            </tr>
+            <tr>
+              <td><strong>Python PDF / Tree-Sitter / FAISS / MiniLM</strong></td>
+              <td><code>semantic_search/processing/*</code>, <code>retrieval/*</code></td>
+              <td class="st-none">Not Verified</td>
+              <td>Blocked: <code>pymupdf</code>, <code>tree-sitter*</code>, <code>faiss-cpu</code>, and <code>sentence-transformers</code> are not installed in this VM (3 test suites failed to import).</td>
+            </tr>
+            <tr>
+              <td><strong>Frontend Build, Lint, Vitest &amp; Playwright</strong></td>
+              <td><code>frontend/package.json</code>, <code>frontend/tests/*</code></td>
+              <td class="st-none">Not Verified</td>
+              <td>Blocked: <code>frontend/node_modules</code> is absent from archive and VM internet access is disabled.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- C. CONFIRMED BUGS -->
+    <section class="span-12 sec">
+      <h2>Confirmed bugs: 3 critical SQL blockers and 13 high-severity defects</h2>
+      <p class="measure">
+        Every bug below was verified directly in source code (and empirically reproduced in Python where runtime dependencies permitted). Speculative concerns are separated into potential risks at the end of this section.
+      </p>
+
+      <!-- Chart 1: Confirmed Bugs by Subsystem & Severity -->
+      <figure>
+        <div class="fig-title">P0 blockers sit exclusively in Supabase SQL, while P1 defects cluster in client API and Python layers</div>
+        <svg viewBox="0 0 680 320" role="img" aria-label="Horizontal stacked bar chart of 28 confirmed bugs by subsystem and severity">
+          <!-- Vertical gridlines (scale: 42px per bug, max 10 = 420px) -->
+          <line x1="185" y1="54" x2="185" y2="262" stroke="#CBD5E1" stroke-width="1" />
+          <line x1="269" y1="54" x2="269" y2="262" stroke="#E2E8F0" stroke-width="1" />
+          <line x1="353" y1="54" x2="353" y2="262" stroke="#E2E8F0" stroke-width="1" />
+          <line x1="437" y1="54" x2="437" y2="262" stroke="#E2E8F0" stroke-width="1" />
+          <line x1="521" y1="54" x2="521" y2="262" stroke="#E2E8F0" stroke-width="1" />
+          <line x1="605" y1="54" x2="605" y2="262" stroke="#E2E8F0" stroke-width="1" />
+
+          <!-- Legend -->
+          <rect x="185" y="14" width="14" height="14" fill="#B91C1C" />
+          <text x="205" y="26" font-family="IBM Plex Mono, monospace" font-size="13" fill="#0F172A">P0 Critical (3)</text>
+          <rect x="335" y="14" width="14" height="14" fill="#D97706" />
+          <text x="355" y="26" font-family="IBM Plex Mono, monospace" font-size="13" fill="#0F172A">P1 High (13)</text>
+          <rect x="465" y="14" width="14" height="14" fill="#1D4ED8" />
+          <text x="485" y="26" font-family="IBM Plex Mono, monospace" font-size="13" fill="#0F172A">P2 Med (10)</text>
+          <rect x="585" y="14" width="14" height="14" fill="#94A3B8" />
+          <text x="605" y="26" font-family="IBM Plex Mono, monospace" font-size="13" fill="#0F172A">P3 (2)</text>
+
+          <!-- X Axis Ticks -->
+          <text x="185" y="286" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">0</text>
+          <text x="269" y="286" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">2</text>
+          <text x="353" y="286" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">4</text>
+          <text x="437" y="286" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">6</text>
+          <text x="521" y="286" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">8</text>
+          <text x="605" y="286" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#475569">10</text>
+          <text x="395" y="308" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#475569">Confirmed bugs per subsystem (n = 28)</text>
+
+          <!-- Row 1: Frontend Logic / API (0 P0, 5 P1=210, 3 P2=126, 0 P3 -> Total 8=336) -->
+          <text x="173" y="88" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Frontend Logic / API</text>
+          <rect x="185" y="68" width="210" height="28" fill="#D97706" />
+          <rect x="395" y="68" width="126" height="28" fill="#1D4ED8" />
+          <text x="531" y="88" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0F172A">8 bugs</text>
+
+          <!-- Row 2: Frontend UI / UX (0 P0, 3 P1=126, 4 P2=168, 1 P3=42 -> Total 8=336) -->
+          <text x="173" y="138" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Frontend UI / UX</text>
+          <rect x="185" y="118" width="126" height="28" fill="#D97706" />
+          <rect x="311" y="118" width="168" height="28" fill="#1D4ED8" />
+          <rect x="479" y="118" width="42" height="28" fill="#94A3B8" />
+          <text x="531" y="138" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0F172A">8 bugs</text>
+
+          <!-- Row 3: Python CLI / Backend (0 P0, 4 P1=168, 2 P2=84, 1 P3=42 -> Total 7=294) -->
+          <text x="173" y="188" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Python CLI / Backend</text>
+          <rect x="185" y="168" width="168" height="28" fill="#D97706" />
+          <rect x="353" y="168" width="84" height="28" fill="#1D4ED8" />
+          <rect x="437" y="168" width="42" height="28" fill="#94A3B8" />
+          <text x="489" y="188" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0F172A">7 bugs</text>
+
+          <!-- Row 4: Supabase SQL (3 P0=126, 1 P1=42, 1 P2=42, 0 P3 -> Total 5=210) -->
+          <text x="173" y="238" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0F172A">Supabase SQL</text>
+          <rect x="185" y="218" width="126" height="28" fill="#B91C1C" />
+          <rect x="311" y="218" width="42" height="28" fill="#D97706" />
+          <rect x="353" y="218" width="42" height="28" fill="#1D4ED8" />
+          <text x="405" y="238" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#991B1B">5 bugs</text>
+        </svg>
+        <figcaption>Distribution of all 28 confirmed bugs by architectural layer and priority (P0 Critical, P1 High, P2 Medium, P3 Low).</figcaption>
+      </figure>
+
+      <!-- Table 2: Confirmed Bugs Register -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID &amp; Sev</th>
+              <th>File &amp; Line(s)</th>
+              <th>Root Cause &amp; Impact</th>
+              <th>Recommended Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="sev-p0">DB-01 · P0</td>
+              <td><code>supabase/migrations/20261123_supabase_native_runtime.sql:41,48,63,70,79,86,97,113</code></td>
+              <td>Four <code>DO</code> blocks use invalid single-dollar delimiters (<code>do $ ... end $;</code>). PostgreSQL rejects the file with a syntax error, completely blocking clean <code>supabase db push</code> or CI replay.</td>
+              <td>Replace every <code>do $</code> and <code>end $;</code> with <code>do $$</code> and <code>end $$;</code>.</td>
+            </tr>
+            <tr>
+              <td class="sev-p0">DB-02 · P0</td>
+              <td><code>20261121_hybrid_search.sql:6</code> vs <code>20261123_supabase_native_runtime.sql:4,160,219</code></td>
+              <td><code>20261121</code> installs <code>vector</code> in <code>public</code>; <code>20261123</code>'s <code>create extension if not exists vector with schema extensions</code> is a no-op, so <code>extensions.vector(384)</code> fails with <code>type "extensions.vector" does not exist</code>.</td>
+              <td>Install <code>vector</code> in <code>extensions</code> in <code>20261121</code>, or drop the <code>extensions.</code> prefix and rely on <code>SET search_path = public, extensions</code>.</td>
+            </tr>
+            <tr>
+              <td class="sev-p0">DB-03 · P0</td>
+              <td><code>20261121_hybrid_search.sql:184-294</code> vs <code>20261123_supabase_native_runtime.sql:158-219</code></td>
+              <td><code>20261123</code> adds an 8th parameter (<code>search_mode</code>) without dropping the 7-parameter overload. Both coexist with conflicting return types (<code>BIGINT/UUID</code> vs <code>TEXT</code>), causing ambiguous PostgREST RPC resolution; the 7-param version also lacks <code>ORDER BY</code> before <code>LIMIT 60</code>.</td>
+              <td>Run <code>DROP FUNCTION IF EXISTS public.hybrid_search_rrf(text, vector, integer, text, text, text, integer);</code> before creating the 8-param function.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">DB-04 · P1</td>
+              <td><code>20261121:69,76</code> vs <code>20261123:99-105,179,184</code></td>
+              <td><code>hybrid_search_rrf</code> computes <code>to_tsvector('english', c.chunk_text)</code> instead of querying the generated, GIN-indexed <code>c.fts</code> column, forcing a full sequential scan and live tokenization on every query.</td>
+              <td>Query <code>c.fts @@ websearch_to_tsquery('english', query_text)</code> consistently.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">FE-01 · P1</td>
+              <td><code>frontend/src/components/search-workspace.tsx:113-137</code></td>
+              <td>When <code>settings.theme === "system"</code>, the <code>useEffect</code> returns early at line 128 to register the media-query cleanup, skipping <code>localStorage.setItem</code> at line 133. All settings changes made in System theme vanish on reload.</td>
+              <td>Split theme DOM/media-query syncing and <code>localStorage</code> persistence into two separate <code>useEffect</code> hooks.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">FE-02 · P1</td>
+              <td><code>modals/preview-modal.tsx:31-33</code>, <code>lib/api-client.ts:306-325</code></td>
+              <td><code>PreviewModal</code> reads <code>contentPreview</code> for library files, but <code>listFiles()</code> never fetches or populates it. Every file preview opened from Document Library shows <code>[No preview available for this file]</code>.</td>
+              <td>Fetch the first chunk(s) of <code>document_id</code> on demand in <code>PreviewModal</code> with loading/error states.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">FE-03 · P1</td>
+              <td><code>frontend/src/components/views/search-view.tsx:118,147-159</code></td>
+              <td>Unmount cleanup calls <code>recognitionRef.current?.stop()</code> without clearing <code>onresult</code>/<code>onerror</code>/<code>onend</code>, allowing late speech transcripts to fire search and navigate back; <code>onresult</code> also reads a stale <code>searchMode</code> closure.</td>
+              <td>Null out recognition event handlers on unmount and read <code>searchMode</code> via a ref.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">API-01 · P1</td>
+              <td><code>lib/extractors/client-extractors.ts:68-94</code>, <code>frontend/package.json</code></td>
+              <td><code>pako</code> is undeclared in <code>package.json</code> and loaded via <code>try { require("pako") }</code>. In Next.js ESM browser bundles this silently evaluates to <code>null</code>, breaking FlateDecode decompression on real PDFs.</td>
+              <td>Declare <code>pako</code> (or use browser-native <code>DecompressionStream("deflate")</code> / <code>pdfjs-dist</code>) via standard ESM import.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">API-02 · P1</td>
+              <td><code>lib/compiler-engine.ts:202-206</code>, <code>lib/api-client.ts:170-183</code></td>
+              <td>The query compiler derives <code>plan.filters.content_kind</code> (<code>"document"</code> or <code>"code"</code>), but <code>apiClient.search()</code> only inspects <code>options.kind</code> and silently discards the compiler filter.</td>
+              <td>Fall back to <code>plan.filters.content_kind</code> when <code>options.kind</code> is unset or <code>"all"</code>.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">API-03 · P1</td>
+              <td><code>frontend/src/lib/api-client.ts:257-270</code></td>
+              <td><code>search()</code> awaits <code>search_history.insert()</code> and throws <code>ApiError</code> on failure, discarding valid search results already returned by <code>hybrid_search_rrf</code>.</td>
+              <td>Make history persistence non-fatal (catch and log/warn without rejecting the search response).</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">API-04 · P1</td>
+              <td><code>frontend/src/lib/api-client.ts:308,323</code></td>
+              <td><code>listFiles()</code> queries <code>documents.status</code> but hardcodes <code>status: "Indexed"</code>, hiding <code>"processing"</code> and <code>"failed"</code> states from the user.</td>
+              <td>Map <code>d.status</code> cleanly to <code>"Indexed"</code>, <code>"Processing"</code>, or <code>"Error"</code>.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">API-05 · P1</td>
+              <td><code>lib/api-client.ts:331-358</code>, <code>lib/upload-validation.ts:2</code></td>
+              <td><code>uploadFiles()</code> bypasses <code>validateUploads()</code> and interpolates raw <code>file.name</code> into <code>storagePath</code> (breaking paths/RLS on slashes or special chars); <code>ALLOWED_EXTENSIONS</code> omits <code>.ts</code>/<code>.tsx</code> despite extractor support.</td>
+              <td>Validate inside <code>uploadFiles()</code>, sanitize filenames (<code>/[^a-zA-Z0-9._-]/g</code>), and align extension allowlists.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">PY-01 · P1</td>
+              <td><code>semantic_search/cli.py:9,11</code>, <code>processing/code.py:4-6</code>, <code>local_index.py:6</code></td>
+              <td>Eager top-level native imports crash <code>python3 -m semantic_search --help</code> and <code>explain</code> with <code>ModuleNotFoundError: tree_sitter_java</code> when optional native libraries are absent.</td>
+              <td>Lazy-import <code>pymupdf</code>, <code>tree_sitter*</code>, and <code>faiss</code> inside the specific functions that use them.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">PY-02 · P1</td>
+              <td><code>semantic_search/compiler/parser.py:19-34,42-46</code></td>
+              <td>Everyday English words (<code>get</code>, <code>list</code>, <code>function</code>, <code>limit</code>) anywhere in a query trigger <code>ParseError</code> (e.g., <code>"Find Python functions that get user profiles"</code> fails with <code>Unexpected second action 'get'</code>).</td>
+              <td>Only treat <code>ACTION</code>/<code>TARGET</code> keywords structurally before a <code>RELATION</code> token, and treat <code>limit</code> as a directive only when followed by a number.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">PY-03 · P1</td>
+              <td><code>semantic_search/processing/chunking.py:36-47,157-176</code></td>
+              <td>SHA-256 <code>chunk_id</code> omits <code>block.section</code> and resets <code>chunk_index</code> per group; identical text in two DOCX sections collides and silently overwrites in SQLite <code>ON CONFLICT</code>.</td>
+              <td>Include <code>block.section or ""</code> and a document-global chunk ordinal in <code>_chunk_id()</code>.</td>
+            </tr>
+            <tr>
+              <td class="sev-p1">PY-04 · P1</td>
+              <td><code>compiler/parser.py:47-48</code>, <code>retrieval/local_index.py:22-29</code></td>
+              <td>Quoted phrase semantics are destroyed: <code>Parser</code> strips quotes and joins words with spaces, and <code>build_fts_query()</code> splits phrases into <code>"neural" OR "networks"</code>.</td>
+              <td>Preserve phrase tokens through <code>QueryAST</code>/<code>QueryIR</code> and emit intact quoted phrases in FTS5.</td>
+            </tr>
+            <tr>
+              <td class="sev-p2">DB-05 · P2</td>
+              <td><code>20261123_supabase_native_runtime.sql:204,216</code></td>
+              <td><code>rrf_k = -1</code> triggers division by zero at <code>rrf_k + l.rank</code>; <code>match_limit IS NULL</code> evaluates to <code>LIMIT NULL</code> (returning unlimited rows).</td>
+              <td>Guard with <code>greatest(1, coalesce(rrf_k, 60))</code> and <code>coalesce(match_limit, 10)</code>.</td>
+            </tr>
+            <tr>
+              <td class="sev-p2">API-06 · P2</td>
+              <td><code>lib/embeddings/web-embedder.ts:29-62,76-78</code></td>
+              <td>A rejected <code>extractorPromise</code> stays cached forever until page reload; empty text returns an all-zero 384-D vector that produces <code>NaN</code> cosine distances in pgvector.</td>
+              <td>Reset <code>extractorPromise = null</code> in <code>.catch()</code>; return <code>null</code> for empty text and skip empty chunks.</td>
+            </tr>
+            <tr>
+              <td class="sev-p2">API-07 · P2</td>
+              <td><code>frontend/src/lib/chunking/chunker.ts:95,109-118</code></td>
+              <td><code>funcMatch</code> tags any <code>const</code>/<code>let</code>/<code>public</code>/<code>private</code> variable as <code>symbolKind: "function"</code>; file-wide <code>allIds</code> capped at 50 starves later chunks of identifier metadata.</td>
+              <td>Require <code>(</code> or <code>=&gt;</code> for function matching and extract identifiers per chunk rather than per file.</td>
+            </tr>
+            <tr>
+              <td class="sev-p2">API-08 · P2</td>
+              <td><code>lib/extractors/client-extractors.ts:110</code>, <code>lib/compiler-engine.ts:353-364</code></td>
+              <td>PDF literal regex <code>\(([^)]*)\)</code> truncates strings containing escaped or nested parens; Stage 7 fabricates <code>durationMs: 14.8</code> and cites SQLite FTS5 / FAISS.</td>
+              <td>Use a balanced-paren PDF string scanner (or <code>pdfjs-dist</code>) and update Stage 7 metadata to PostgreSQL FTS + pgvector.</td>
+            </tr>
+            <tr>
+              <td class="sev-p2">FE-04 · P2</td>
+              <td><code>frontend/src/components/views/library-view.tsx:41-56,67-79</code></td>
+              <td>6-second delete auto-cancel timer resets <code>confirmingId</code> even while deletion is in-flight (re-enabling duplicate deletes); <code>handleDrop</code> lacks an <code>if (uploading) return;</code> guard.</td>
+              <td>Skip timer reset when <code>deletingId === confirmingId</code> and guard <code>handleDrop</code> with <code>if (uploading) return;</code>.</td>
+            </tr>
+            <tr>
+              <td class="sev-p2">FE-05 · P2</td>
+              <td><code>search-workspace.tsx:173-191,332-334</code>, <code>shell/header.tsx:119-122</code></td>
+              <td>Offline failures retain stale data without a sequence guard against out-of-order refreshes; header theme toggle checks <code>theme === "dark"</code> instead of resolved theme, breaking toggle in <code>system</code> mode on dark OS.</td>
+              <td>Add a <code>refreshSeq</code> ref, clear stale slices on failure, and pass <code>resolvedTheme</code> to <code>Header</code>.</td>
+            </tr>
+            <tr>
+              <td class="sev-p2">FE-06 · P2</td>
+              <td><code>frontend/src/components/shell/command-palette.tsx:44-52,203-220</code></td>
+              <td><code>quickNav</code> omits <code>Overview</code>, ignores the search input filter, has no arrow-key navigation, and binds <code>Enter</code> exclusively to search execution.</td>
+              <td>Include <code>Overview</code>, filter <code>quickNav</code> by query, and add <code>ArrowUp</code>/<code>ArrowDown</code> selection state.</td>
+            </tr>
+            <tr>
+              <td class="sev-p2">FE-07 · P2</td>
+              <td><code>views/search-view.tsx:174-199,538</code>, <code>views/history-view.tsx:160,166</code></td>
+              <td>Kind/type filters only filter top-N client results; history hardcodes <code>"Top Match: Matched"</code> (even on 0 hits) and <code>badge-hybrid</code>; uncleared copy timers race; analyzer link passes live <code>query</code> instead of <code>trace.sourceQuery</code>.</td>
+              <td>Pass filters to RPC, store/omit <code>top_result_title</code>, bind <code>badge-${item.mode}</code>, clear copy timers via ref, and pass <code>trace.sourceQuery</code>.</td>
+            </tr>
+            <tr>
+              <td class="sev-p2">PY-05 · P2</td>
+              <td><code>semantic_search/processing/documents.py:65-70,97-103</code></td>
+              <td>Corrupt <code>.docx</code> files raise unhandled <code>zipfile.BadZipFile</code> or <code>KeyError</code> (bypassing CLI error handling); merged DOCX table cells repeat the same cell text across every spanned column.</td>
+              <td>Wrap <code>(BadZipFile, KeyError, ValueError, OSError)</code> into <code>ProcessingError</code>; deduplicate cells by <code>cell._tc</code>.</td>
+            </tr>
+            <tr>
+              <td class="sev-p2">PY-06 · P2</td>
+              <td><code>compiler/lexer.py:57-61,83-91</code>, <code>cli.py:104-118</code></td>
+              <td>Control characters (<code>\x00</code>) inside quoted phrases bypass validation; multiline quotes bypass parity checks; read-only <code>search --db missing.sqlite3</code> creates an empty SQLite file on disk.</td>
+              <td>Validate control characters across the full input string and check <code>database.exists()</code> before opening read-only search.</td>
+            </tr>
+            <tr>
+              <td class="sev-p3">FE-08 · P3</td>
+              <td><code>overview-view.tsx:428</code>, <code>trace-source-notice.tsx:14</code>, <code>search-view.tsx:767</code></td>
+              <td><code>display: flex</code> applied directly to <code>&lt;td&gt;</code> breaks table border alignment; informational trace notice uses red error class <code>.backend-banner</code>; un-deduplicated result tags risk duplicate React keys.</td>
+              <td>Wrap cell contents in a flex <code>&lt;div&gt;</code>, add an <code>.info-banner</code> class, and deduplicate result tags.</td>
+            </tr>
+            <tr>
+              <td class="sev-p3">PY-07 · P3</td>
+              <td><code>pyproject.toml:1-17</code>, <code>compiler/parser.py:24-27,42-46</code>, <code>cli.py:105,111</code></td>
+              <td>Missing <code>[build-system]</code> and <code>[project.scripts]</code> prevents installing <code>semantic-search</code>; <code>_search()</code> compiles the query twice; duplicate <code>limit</code> clauses overwrite silently.</td>
+              <td>Add setuptools build config + script entry point, pass existing compilation result to <code>_compiler_output()</code>, and reject duplicate <code>limit</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Potential issues (code-verified risks requiring defensive guards)</h3>
+      <ul class="measure">
+        <li><strong>Dialog focus-trap escape (<code>lib/use-dialog.ts:42-48</code>):</strong> When focus sits on the dialog container itself (<code>tabIndex={-1}</code>), <code>Shift+Tab</code> bypasses the trap because <code>document.activeElement !== first</code>; background scroll is also unlocked.</li>
+        <li><strong>Storage-before-DB deletion ordering (<code>lib/api-client.ts:469-474</code>):</strong> Removing the Storage object before deleting the <code>documents</code> row can leave orphaned database records if the DB call fails.</li>
+        <li><strong>Python edge-case crashes:</strong> <code>documents.py:82</code> (<code>item.style.name</code> may be <code>None</code>), <code>code.py:161,164</code> (tree-sitter error nodes with empty <code>node.text</code>), and <code>local_index.py:347-359</code> (<code>limit &lt;= 0</code> not guarded in FAISS search).</li>
+      </ul>
+    </section>
+
+    <!-- D. PERFORMANCE & OPTIMIZATION AUDIT -->
+    <section class="span-12 sec">
+      <h2>Performance bottlenecks degrade both PostgreSQL queries and main-thread responsiveness</h2>
+      <p class="measure">
+        Both the production Supabase stack and the local Python CLI contain high-impact bottlenecks that will surface immediately as document libraries scale beyond a few dozen files.
+      </p>
+
+      <div class="strip-3">
+        <div class="strip-col">
+          <h3>Database &amp; pgvector</h3>
+          <ul class="clean-list">
+            <li><strong>Full-table FTS scan (P1):</strong> <code>hybrid_search_rrf</code> runs <code>to_tsvector('english', c.chunk_text)</code> instead of using the GIN-indexed <code>c.fts</code> column (<code>20261123:179,184</code>).</li>
+            <li><strong>Non-sargable filters (P2):</strong> <code>lower(c.language) = lower(...)</code> disables <code>idx_chunks_language</code> and <code>idx_chunks_symbol_kind</code> (<code>20261123:186-196</code>).</li>
+            <li><strong>Duplicate RLS &amp; indexes (P2):</strong> Unremoved <code>20261121</code> policies call <code>auth.uid()</code> per row, negating <code>20261123</code>'s <code>(select auth.uid())</code> initPlan optimization.</li>
+            <li><strong>Unbounded analytics pull (P1):</strong> <code>getAnalytics()</code> (<code>api-client.ts:546-550</code>) downloads every row of <code>documents</code> and <code>search_history</code> to aggregate in JavaScript.</li>
+          </ul>
+        </div>
+        <div class="strip-col">
+          <h3>Frontend &amp; Main Thread</h3>
+          <ul class="clean-list">
+            <li><strong>6-query view-switch storm (P1):</strong> <code>search-workspace.tsx:173-196</code> re-fetches health, files, history, and analytics (6 requests) on every tab switch, even to local views.</li>
+            <li><strong>Main-thread ONNX inference (P1):</strong> <code>web-embedder.ts:42-108</code> runs MiniLM sequentially on the UI thread with no Web Worker or tensor batching, freezing interaction during uploads.</li>
+            <li><strong>Keystroke re-render cascade (P2):</strong> Root <code>query</code> state re-renders the entire workspace and recomputes <code>highlightTerms</code> regexes on every character typed (<code>search-view.tsx:201-207</code>).</li>
+            <li><strong>Unbatched inserts &amp; font block (P2):</strong> All document chunks + 384-D vectors ship in one PostgREST payload; <code>globals.css:1</code> uses a render-blocking <code>@import</code> for Google Fonts; <code>mammoth</code> is statically imported.</li>
+          </ul>
+        </div>
+        <div class="strip-col">
+          <h3>Python CLI &amp; Local Index</h3>
+          <ul class="clean-list">
+            <li><strong>O(F²·C) FAISS rebuilds (P1):</strong> Indexing a directory rebuilds the entire FAISS index from SQLite after <em>every single file</em> (<code>cli.py:93-95</code>, <code>local_index.py:394-395</code>).</li>
+            <li><strong>Full-corpus FAISS sort (P1):</strong> <code>vector_search()</code> requests all <code>N</code> vectors on every query and holds every chunk's full text in RAM on startup (<code>local_index.py:415-438</code>).</li>
+            <li><strong>Unindexed FTS5 deletes (P2):</strong> Deleting file chunks loops over <code>DELETE FROM chunks_fts WHERE chunk_id = ?</code> on an <code>UNINDEXED</code> column (<code>local_index.py:88,125-128</code>).</li>
+            <li><strong>Quadratic line counting (P2):</strong> <code>chunking.py:123-131</code> slices and counts newlines from index 0 twice per word.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- E. SECURITY AUDIT (FULL-BLEED DARK BAND — MAX 1) -->
+    <section class="span-12 band-dark">
+      <h2>Security findings: no SQL injection or leaked secrets, but critical tenant and abuse gaps</h2>
+      <p class="measure">
+        Static analysis confirmed zero hardcoded secrets, zero SQL injection vectors (all RPCs and SQLite queries use parameterized bindings and column whitelists), and XSS-safe React snippet rendering. However, migrating off FastAPI removed server-side enforcement without replacing it in Supabase.
+      </p>
+
+      <div class="strip-2">
+        <div class="strip-col">
+          <h3>High-priority security gaps (P1)</h3>
+          <ul>
+            <li><strong>Unrestricted anonymous session abuse:</strong> <code>api-client.ts:90</code> auto-mints anonymous <code>authenticated</code> sessions with no CAPTCHA, rate limiting, or per-user storage/row quotas, exposing Supabase Storage and Postgres vector indexes to trivial exhaustion.</li>
+            <li><strong>No server-side file upload enforcement:</strong> <code>upload-validation.ts:7-8</code> still claims a server re-validates uploads, but neither <code>storage.buckets</code> (<code>file_size_limit</code>, <code>allowed_mime_types</code>) nor <code>documents</code> <code>CHECK</code> constraints exist. Any client can upload arbitrary MIME types (e.g., <code>.html</code>, <code>.svg</code>) or oversized files directly to Storage.</li>
+            <li><strong>Cross-tenant chunk insertion gap:</strong> <code>iqa_chunks_insert_own</code> (<code>20261123:132</code>) verifies <code>user_id = auth.uid()</code> but does not verify that <code>document_id</code> belongs to the caller. Add an <code>EXISTS (SELECT 1 FROM public.documents ...)</code> predicate to <code>WITH CHECK</code>.</li>
+            <li><strong>Public RPC execute grant:</strong> PostgreSQL grants <code>EXECUTE</code> to <code>PUBLIC</code> by default; <code>20261123:219</code> adds a grant to <code>authenticated</code> without <code>REVOKE ALL FROM PUBLIC, anon</code> on both <code>hybrid_search_rrf</code> overloads.</li>
+          </ul>
+        </div>
+        <div class="strip-col">
+          <h3>Medium &amp; low security hardening (P2–P3)</h3>
+          <ul>
+            <li><strong>Missing HTTP security headers (P2):</strong> <code>frontend/next.config.ts</code> is empty (<code>{}</code>) — no <code>Content-Security-Policy</code>, <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options</code>, or <code>Referrer-Policy</code>.</li>
+            <li><strong>Unsanitized storage object keys (P2):</strong> <code>api-client.ts:355</code> interpolates raw <code>file.name</code> into <code>${user.id}/${Date.now()}_${file.name}</code> without stripping path separators or control characters.</li>
+            <li><strong>ZIP-bomb &amp; symlink DoS (P2):</strong> Neither browser <code>mammoth</code> nor Python <code>documents.py</code>/<code>cli.py:127</code> caps decompressed archive size, page counts, or symlink traversal depth.</li>
+            <li><strong>Control-character injection &amp; unpinned models (P2–P3):</strong> NUL bytes inside quoted phrases bypass <code>lexer.py:84</code>; <code>@xenova/transformers</code> and <code>SentenceTransformerEmbedder</code> fetch unpinned Hugging Face revisions; <code>TEST_REPORT.md:12</code> leaks a local Windows developer path.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- F. IRRELEVANT AND UNNECESSARY COMPONENTS REPORT -->
+    <section class="span-12 sec">
+      <h2>Irrelevant and unnecessary components report</h2>
+      <p class="measure">
+        Every unused file, database object, package, export, and duplicate documentation report was checked for downstream dependencies before recommending an action. Removing the items marked <strong>Remove</strong> carries zero runtime risk to the web application.
+      </p>
+
+      <!-- Table 3: Irrelevant & Unnecessary Components -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Component &amp; Location</th>
+              <th>Current Role</th>
+              <th>Why Unnecessary / Redundant</th>
+              <th>Dependencies &amp; Risk</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>frontend/tests/e2e/_probe.mjs</code></td>
+              <td>Ad-hoc Playwright debug script hitting <code>localhost:3100</code>.</td>
+              <td>Superseded by <code>a11y.spec.ts</code> and <code>app-shell.spec.ts</code>; contains debug <code>console.log</code>s.</td>
+              <td>None. Zero break risk.</td>
+              <td class="sev-p0">Remove</td>
+            </tr>
+            <tr>
+              <td><code>semantic_search/compiler/demo.py</code></td>
+              <td>21-line hardcoded query compiler script.</td>
+              <td>Duplicates <code>cli.py:_compiler_output()</code>.</td>
+              <td>None (0 imports/tests). Zero risk.</td>
+              <td class="sev-p0">Remove</td>
+            </tr>
+            <tr>
+              <td><code>20261123_remove_duplicate_embedding_index.sql</code></td>
+              <td>Drops <code>document_chunks_embedding_hnsw_idx</code>.</td>
+              <td>Target index name is never created by either sibling migration; sorts before <code>20261123_supabase_native_runtime.sql</code>.</td>
+              <td>None. Replace with real cleanup migration.</td>
+              <td class="sev-p0">Remove</td>
+            </tr>
+            <tr>
+              <td>10 root audit <code>*.md</code> reports (<code>BUG_REPORT.md</code>, <code>ROOT_CAUSE_ANALYSIS.md</code>, <code>SEARCH_FIX_REPORT.md</code>, <code>INP_REPORT.md</code>, <code>THEME_AUDIT.md</code>, <code>TEST_REPORT.md</code>, <code>PROGRESS.md</code>, etc.)</td>
+              <td>Point-in-time frontend debugging and status logs.</td>
+              <td>Heavily duplicate each other, contradict <code>PROGRESS.md</code> (claiming Production Ready while Phases 8–12 are pending), omit Python, and leak a local path in <code>TEST_REPORT.md:12</code>.</td>
+              <td>None in code. Zero break risk.</td>
+              <td class="sev-p1">Consolidate</td>
+            </tr>
+            <tr>
+              <td><code>onnxruntime-web</code> in <code>frontend/package.json:22</code></td>
+              <td>Direct npm dependency.</td>
+              <td>Never imported in <code>src/</code> or <code>tests/</code>; already managed transitively by <code>@xenova/transformers</code>.</td>
+              <td>None directly. Verify clean build after removal.</td>
+              <td class="sev-p0">Remove</td>
+            </tr>
+            <tr>
+              <td><code>requirements.txt</code></td>
+              <td>Python dependency list.</td>
+              <td>Exact 7-line duplicate of <code>pyproject.toml:8-14</code>.</td>
+              <td>Check CI/docs references before removing.</td>
+              <td class="sev-p1">Consolidate</td>
+            </tr>
+            <tr>
+              <td>DB extensions <code>uuid-ossp</code> &amp; <code>pg_trgm</code>; duplicate indexes &amp; <code>20261121</code> RLS policies</td>
+              <td>Installed in migrations; duplicate <code>idx_history_user_created</code>, <code>idx_documents_user_id</code>, <code>idx_chunks_user_id</code>, and <code>"Users can..."</code> policies.</td>
+              <td>All UUIDs use built-in <code>gen_random_uuid()</code>; zero trigram queries exist; duplicate indexes and RLS policies add write and query overhead.</td>
+              <td>None (covered by composite indexes and <code>iqa_*</code> policies).</td>
+              <td class="sev-p0">Remove</td>
+            </tr>
+            <tr>
+              <td>Unused DB columns: <code>chunk_index</code>, <code>file_path</code>, <code>updated_at</code></td>
+              <td>Written on upload or defaulted on insert.</td>
+              <td>Never queried, displayed, or updated (no trigger on <code>updated_at</code>).</td>
+              <td>Update <code>api-client.ts:413</code> insert payload if dropped, or wire up <code>updated_at</code> trigger.</td>
+              <td class="sev-p2">Refactor</td>
+            </tr>
+            <tr>
+              <td><code>ApiClient.request()</code>, <code>SearchOptions.type</code>, stub metrics (<code>precisionAt1/5</code>, <code>recallAt5</code>, <code>mrrScore</code>, <code>faissStatus</code>)</td>
+              <td>Leftover FastAPI client stub and zeroed metric fields in <code>api-client.ts</code> &amp; <code>types/search.ts</code>.</td>
+              <td>Dead remnants of pre-Supabase FastAPI architecture; <code>ApiClient.request()</code> only throws.</td>
+              <td>Check <code>components.test.tsx</code> mock shapes before removing fields.</td>
+              <td class="sev-p0">Remove</td>
+            </tr>
+            <tr>
+              <td>Unused TS exports &amp; dead CSS selectors (<code>.result-card.selected</code>, <code>.result-meta-location</code>, <code>.tree-node</code>, duplicate blocks)</td>
+              <td>8 unused exports in <code>src/lib/</code>; 3 unused CSS classes and 3 duplicated selector blocks in <code>globals.css</code>; unused <code>error</code> prop in <code>TraceSourceNotice</code>.</td>
+              <td>Dead code accumulating from iterative refactors; <code>.toast-region</code> is defined in CSS but never attached to <code>Toast</code>.</td>
+              <td>None (verified via workspace grep).</td>
+              <td class="sev-p2">Refactor</td>
+            </tr>
+            <tr>
+              <td><code>semantic_search/</code> Python package</td>
+              <td>Standalone CLI for local SQLite + FAISS research.</td>
+              <td>Completely decoupled from the Next.js + Supabase production app.</td>
+              <td>Used by <code>tests/test_*.py</code> only.</td>
+              <td class="sev-p3">Keep / Archive</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- G. ARCHITECTURE & CODE QUALITY -->
+    <section class="span-12 sec">
+      <div class="page-grid">
+        <div class="col-1-4">
+          <h2>Architecture and code quality</h2>
+          <p>
+            The codebase has a clean separation between <code>lib/</code> utilities and React views, zero <code>console.log</code> clutter in <code>frontend/src</code>, and strong TypeScript types — but suffers from monolithic UI files and an incomplete architectural migration.
+          </p>
+        </div>
+        <div class="col-5-12">
+          <ul class="clean-list measure">
+            <li><strong>Monolithic God components:</strong> Six files exceed 400 lines — <code>search-view.tsx</code> (897 lines), <code>analyzer-view.tsx</code> (613), <code>library-view.tsx</code> (471), <code>overview-view.tsx</code> (459), <code>search-workspace.tsx</code> (423), and <code>pipeline-view.tsx</code> (408) — inflated by hundreds of inline <code>style={{ ... }}</code> objects and <code>onMouseEnter</code> DOM mutations.</li>
+            <li><strong>Root state coupling:</strong> <code>SearchWorkspace</code> holds navigation, theme/settings, health, search query, files, history, metrics, modal, command palette, and toast state in one component with no Context or data cache, causing full-tree re-renders on keystrokes and 6-query refetches on view switches.</li>
+            <li><strong>No URL routing:</strong> The entire Next.js App Router application lives in a single <code>app/page.tsx</code> switching views via React state, breaking browser Back/Forward navigation, deep-linking (<code>/analyzer?q=...</code>), and refresh state preservation.</li>
+            <li><strong>Duplicated logic across views:</strong> <code>AnalyzerView</code> and <code>PipelineView</code> duplicate the identical local compiler state machine (extract <code>useQueryCompiler</code>); <code>SearchView</code> and <code>PreviewModal</code> duplicate clipboard copy-reset logic (extract <code>useCopyFeedback</code>).</li>
+            <li><strong>Two diverged query compilers:</strong> <code>semantic_search/compiler/</code> (5-stage Python) and <code>frontend/src/lib/compiler-engine.ts</code> (7-stage TypeScript) implement different keyword sets, AST fields, and behaviors, while UI copy across 5 views still references the retired FastAPI / SQLite / FAISS stack.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- H. TESTING & VERIFICATION RESULTS -->
+    <section class="span-12 sec">
+      <h2>Testing results: 9 Python compiler tests pass; 3 Python suites and all frontend checks blocked</h2>
+      <p class="measure">
+        All available static checks and test suites were executed read-only (with <code>PYTHONDONTWRITEBYTECODE=1</code>) without installing packages or modifying repository files. Anything blocked by missing environment dependencies is explicitly reported below rather than assumed passing.
+      </p>
+
+      <div class="strip-2">
+        <div class="strip-col">
+          <h3>Executed &amp; verified</h3>
+          <ul class="clean-list">
+            <li><strong>Python syntax check (<code>py_compile</code>):</strong> <span class="st-work">34 / 34 passed</span> (0 syntax errors).</li>
+            <li><strong><code>tests/test_compiler.py</code> (unittest):</strong> <span class="st-work">9 / 9 passed</span> in 0.001s.</li>
+            <li><strong><code>python3 -m semantic_search.compiler.demo</code>:</strong> <span class="st-work">Passed</span> (exit 0, valid JSON).</li>
+            <li><strong><code>python3 -m semantic_search --help</code> &amp; <code>explain</code>:</strong> <span class="st-brok">Failed</span> — crashed on import with <code>ModuleNotFoundError: tree_sitter_java</code> (confirmed PY-01).</li>
+            <li><strong>Targeted edge-case probes:</strong> Empirically confirmed parser crashes on <code>"get"</code>/<code>"list"</code>/<code>"limit"</code>, DOCX section hash collision, corrupt DOCX <code>BadZipFile</code>/<code>KeyError</code>, merged cell duplication, NUL byte bypass in quotes, and read-only <code>search</code> creating <code>missing.sqlite3</code>.</li>
+          </ul>
+        </div>
+        <div class="strip-col">
+          <h3>Blocked &amp; coverage gaps</h3>
+          <ul class="clean-list">
+            <li><strong>Python suites blocked (3 of 4):</strong> <code>test_processing.py</code>, <code>test_retrieval.py</code>, and <code>test_integration.py</code> failed to import because <code>pymupdf</code>, <code>tree-sitter*</code>, <code>faiss-cpu</code>, and <code>sentence-transformers</code> are not installed (Python 3.11.2 has only <code>python-docx 1.1.2</code> and <code>numpy 2.1.3</code>; <code>pytest</code>/<code>ruff</code>/<code>mypy</code> absent).</li>
+            <li><strong>Frontend checks blocked:</strong> <code>frontend/node_modules</code> is absent from the uploaded archive and outbound internet is disabled, blocking <code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm test</code> (Vitest), <code>npm run build</code>, and Playwright E2E.</li>
+            <li><strong>Critical test coverage gaps:</strong> Zero unit tests cover <code>ApiClient</code> against a mocked Supabase client (search, fallback RPC, upload rollback, delete, analytics, auth), <code>web-embedder.ts</code>, <code>use-dialog.ts</code>, or DOCX extraction.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- I. IMPROVEMENT ROADMAP -->
+    <section class="span-12 sec">
+      <h2>Prioritized improvement roadmap</h2>
+      <p class="measure">
+        Execute in strict sequence: fix database migrations and security boundaries first so clean deployments work safely, then resolve P1 functional bugs before refactoring performance and architecture.
+      </p>
+
+      <div class="phase-row">
+        <div>
+          <div class="phase-label">1. Critical fixes (P0)</div>
+          <div class="phase-sub">Unblock clean DB deployment</div>
+        </div>
+        <div>
+          Fix <code>do $$ ... end $$;</code> syntax in <code>20261123_supabase_native_runtime.sql</code>; standardize the <code>vector</code> extension schema across <code>20261121</code> and <code>20261123</code>; drop the legacy 7-param <code>hybrid_search_rrf</code> overload; revoke <code>EXECUTE</code> from <code>PUBLIC/anon</code>; and tighten <code>iqa_chunks_insert_own</code> with a parent-document ownership check.
+        </div>
+      </div>
+
+      <div class="phase-row">
+        <div>
+          <div class="phase-label">2. High-priority fixes (P1)</div>
+          <div class="phase-sub">Restore broken core flows</div>
+        </div>
+        <div>
+          Split theme application and <code>localStorage</code> persistence in <code>search-workspace.tsx</code>; fix PDF decompression (declare <code>pako</code> or migrate to <code>pdfjs-dist</code> / native <code>DecompressionStream</code>); fetch chunk previews on demand in <code>PreviewModal</code>; wire compiler <code>content_kind</code> and UI kind/type filters to RPC; make history logging non-fatal; map real document statuses; sanitize upload filenames and configure Supabase Storage bucket MIME/size limits + abuse quotas; fix voice search unmount cleanup; lazy-import native deps in <code>semantic_search/</code> and fix Python parser/chunking/phrase bugs.
+        </div>
+      </div>
+
+      <div class="phase-row">
+        <div>
+          <div class="phase-label">3. Performance improvements</div>
+          <div class="phase-sub">Eliminate scans &amp; UI jank</div>
+        </div>
+        <div>
+          Switch <code>hybrid_search_rrf</code> to query indexed <code>c.fts</code> and drop non-sargable <code>lower()</code> calls; drop duplicate <code>20261121</code> RLS policies and redundant indexes; replace client-side <code>getAnalytics()</code> table scans with a SQL aggregation RPC; stop refetching 6 queries on every view switch; move <code>@xenova/transformers</code> to a Web Worker; batch chunk inserts; switch Google Fonts to <code>next/font/google</code>; dynamically import <code>mammoth</code>; and batch FAISS rebuilds in Python.
+        </div>
+      </div>
+
+      <div class="phase-row">
+        <div>
+          <div class="phase-label">4. Code cleanup</div>
+          <div class="phase-sub">Remove dead weight &amp; drift</div>
+        </div>
+        <div>
+          Delete <code>_probe.mjs</code>, <code>compiler/demo.py</code>, and <code>20261123_remove_duplicate_embedding_index.sql</code>; consolidate the 10 root audit markdown files into <code>docs/</code> (removing the leaked local path in <code>TEST_REPORT.md</code>); remove unused <code>onnxruntime-web</code>, <code>ApiClient.request()</code>, dead CSS selectors, and stale SQLite/FAISS/FastAPI UI copy across all 5 views.
+        </div>
+      </div>
+
+      <div class="phase-row">
+        <div>
+          <div class="phase-label">5. Architectural improvements</div>
+          <div class="phase-sub">Improve maintainability</div>
+        </div>
+        <div>
+          Split <code>SearchWorkspace</code> state into focused hooks/contexts (Settings, Library/History cache, Search); decompose 400–900 line views into subcomponents and extract <code>useQueryCompiler</code> and <code>useCopyFeedback</code>; adopt Next.js App Router routes for deep-linking; add HTTP security headers in <code>next.config.ts</code>; and decide whether to archive <code>semantic_search/</code> under <code>research/</code>.
+        </div>
+      </div>
+
+      <div class="phase-row">
+        <div>
+          <div class="phase-label">6. Optional enhancements</div>
+          <div class="phase-sub">Post-launch maturity</div>
+        </div>
+        <div>
+          Add mocked Supabase unit tests for every <code>ApiClient</code> method; add a CI workflow running clean PostgreSQL migration replay, Vitest, TypeScript, ESLint, and Python tests; implement real offline evaluation scripts for Precision@k / Recall@k / MRR; and fix WAI-ARIA roving tabindex and dialog focus-trap edge cases.
+        </div>
+      </div>
+    </section>
+
+    <!-- J. OVERALL ASSESSMENT -->
+    <section class="span-12 sec">
+      <h2>Overall engineering assessment</h2>
+      <blockquote>
+        Strong architectural concept and clean UI polish, undermined by an incomplete FastAPI-to-Supabase migration that left broken SQL migrations, unenforced storage security, and silent client-side fallbacks.
+      </blockquote>
+      <div class="strip-3">
+        <div class="strip-col">
+          <h3>Reliability &amp; correctness</h3>
+          <p><strong>Low–Moderate.</strong> Clean database provisioning fails immediately (3 P0 SQL bugs), and real-world PDFs, library previews, and System-theme settings silently fail. Fixing the P0/P1 list will raise reliability substantially without requiring a rewrite.</p>
+        </div>
+        <div class="strip-col">
+          <h3>Security &amp; performance</h3>
+          <p><strong>Not production-safe yet.</strong> Parameterized queries and React escaping prevent injection/XSS, but unthrottled anonymous auth, missing bucket MIME/size rules, public RPC execute grants, full-table FTS scans, and main-thread ONNX embedding must be resolved before public launch.</p>
+        </div>
+        <div class="strip-col">
+          <h3>Maintainability &amp; readiness</h3>
+          <p><strong>Moderate (recovering).</strong> Consolidating the 10 conflicting root markdown reports, removing stale FastAPI/SQLite/FAISS references, and splitting the 6 monolithic React views will cut maintenance friction dramatically. <strong>Verdict: Hold production release until Phases 1–2 of the roadmap are complete.</strong></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>
