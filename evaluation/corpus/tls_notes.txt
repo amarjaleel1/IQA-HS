@@ -1,0 +1,3 @@
+Transport Layer Security
+
+TLS encrypts traffic between a client and a server. During the TLS handshake the client and server agree on a protocol version and cipher suite, the server proves its identity with a certificate signed by a trusted authority, and both sides derive shared session keys using an ephemeral Diffie-Hellman exchange. TLS 1.3 completes the handshake in one round trip. Certificates must be renewed before they expire.

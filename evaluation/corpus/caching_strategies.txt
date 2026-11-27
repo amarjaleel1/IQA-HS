@@ -1,0 +1,3 @@
+Caching strategies
+
+A cache keeps recently used data in fast storage. When it is full an eviction policy decides what to drop: least recently used (LRU) evicts the entry unused for the longest time, LFU evicts the least frequently used, and FIFO evicts the oldest insertion. Write-through caches update the backing store on every write; write-back caches delay writes. Time-to-live expiry bounds staleness, and cache invalidation after updates is the hard part.

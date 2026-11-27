@@ -1,0 +1,3 @@
+Preventing cross-site scripting
+
+Cross-site scripting (XSS) lets an attacker run JavaScript in another user's browser by injecting markup into a page. Escape untrusted data for the context where it is inserted (HTML body, attribute, URL, script), prefer frameworks that escape by default, avoid innerHTML with user input, and add a Content-Security-Policy header that blocks inline scripts. Sanitise rich text with an allow-list sanitizer.

@@ -1,0 +1,3 @@
+Sorting algorithms compared
+
+Insertion sort is simple and fast for small or nearly sorted arrays but is quadratic in the worst case. Merge sort divides the array, sorts both halves recursively and merges them in linear time, giving O(n log n) in every case at the cost of extra memory. Quicksort partitions around a pivot and sorts in place; it averages O(n log n) but degrades to quadratic with bad pivots. Heapsort uses a binary heap and is O(n log n) without extra memory but is not stable.

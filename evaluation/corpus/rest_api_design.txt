@@ -1,0 +1,3 @@
+Designing a REST API
+
+Model resources as nouns (/users, /orders/42) and use HTTP methods for actions: GET reads, POST creates, PUT replaces, PATCH updates and DELETE removes. Return meaningful status codes such as 201 Created, 404 Not Found and 429 Too Many Requests when a client exceeds its rate limit. Paginate large collections with limit and cursor parameters, version the API in the path or a header, and make PUT and DELETE idempotent so that clients can retry safely.

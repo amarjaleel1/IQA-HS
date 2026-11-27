@@ -1,0 +1,5 @@
+Lecture 7: Neural networks
+
+A feed-forward neural network is a stack of layers. Each neuron computes a weighted sum of its inputs plus a bias and applies a non-linear activation function such as ReLU or the sigmoid. Training adjusts the weights with gradient descent: backpropagation applies the chain rule to compute the gradient of the loss with respect to every weight, layer by layer from the output back to the input.
+
+Overfitting happens when the network memorises the training data. Dropout, weight decay and early stopping on a validation set are the usual remedies. Deep networks with many layers learn hierarchical features; convolutional layers share weights across image positions and recurrent layers carry state across time steps.

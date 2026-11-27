@@ -1,0 +1,366 @@
+{
+  "description": "Ground truth for the Evaluation Lab. Relevance is binary and judged at file level: a file is relevant when a reader who issued the query would accept it as an answer to the query's intent, including any constraint the query states (e.g. 'Python functions', 'notes'). Labels were written before any system run and are not tuned to results. Authored by the same team that wrote the corpus, which is a known source of bias. Corpus v2 added 15 near-topic distractor files and 10 identifier-style queries because v1 was saturated (semantic and hybrid both reached MRR 1.0); existing query labels were only extended where a new file met the same criterion (q05: http_status_codes.txt).",
+  "queries": [
+    {
+      "id": "q01",
+      "query": "Find Python functions that process CSV files",
+      "relevant": [
+        "csv_parser.py"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q02",
+      "query": "parse comma separated values into dictionaries",
+      "relevant": [
+        "csv_parser.py"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q03",
+      "query": "export report rows as CSV with quoting",
+      "relevant": [
+        "CsvExporter.java"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q04",
+      "query": "retry a failed network request with exponential backoff",
+      "relevant": [
+        "http_retry.py",
+        "websocket_client.js"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q05",
+      "query": "limit how many requests a client can make per second",
+      "relevant": [
+        "rate_limiter.py",
+        "rest_api_design.txt",
+        "http_status_codes.txt"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q06",
+      "query": "token bucket",
+      "relevant": [
+        "rate_limiter.py"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q07",
+      "query": "evict the least recently used entries when the cache is full",
+      "relevant": [
+        "lru_cache.py",
+        "caching_strategies.txt"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q08",
+      "query": "how should passwords be stored securely",
+      "relevant": [
+        "password_storage_guide.txt",
+        "password_hash.py"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q09",
+      "query": "PBKDF2 salt iterations",
+      "relevant": [
+        "password_hash.py",
+        "password_storage_guide.txt"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q10",
+      "query": "find code that verifies a JSON web token",
+      "relevant": [
+        "jwt_verify.js"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q11",
+      "query": "java classes that authenticate users with a password",
+      "relevant": [
+        "AuthService.java"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q12",
+      "query": "lock the account after too many failed logins",
+      "relevant": [
+        "AuthService.java"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q13",
+      "query": "shortest path in a weighted graph",
+      "relevant": [
+        "dijkstra.py"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q14",
+      "query": "find notes about backpropagation and gradient descent",
+      "relevant": [
+        "neural_networks_notes.txt"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q15",
+      "query": "how does reciprocal rank fusion combine retrievers",
+      "relevant": [
+        "rank_fusion_notes.txt"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q16",
+      "query": "find notes about the phases of a compiler",
+      "relevant": [
+        "compiler_phases.txt"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q17",
+      "query": "recursive descent parser for arithmetic expressions",
+      "relevant": [
+        "arithmetic_lexer.py",
+        "compiler_phases.txt"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q18",
+      "query": "tokenize an arithmetic expression into numbers and operators",
+      "relevant": [
+        "arithmetic_lexer.py"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q19",
+      "query": "three-way handshake SYN ACK",
+      "relevant": [
+        "tcp_handshake.txt"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q20",
+      "query": "how is unreachable memory reclaimed automatically",
+      "relevant": [
+        "garbage_collection.txt"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q21",
+      "query": "prevent SQL injection with parameterized queries",
+      "relevant": [
+        "sql_injection.txt"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q22",
+      "query": "wait until the user stops typing before sending a search request",
+      "relevant": [
+        "debounce.js"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q23",
+      "query": "abort a fetch request that takes too long",
+      "relevant": [
+        "fetch_timeout.js"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q24",
+      "query": "convert markdown headings and links to html",
+      "relevant": [
+        "markdown_render.js"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q25",
+      "query": "split an array into chunks of a fixed size",
+      "relevant": [
+        "array_utils.js"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q26",
+      "query": "reconnect a websocket after the connection drops",
+      "relevant": [
+        "websocket_client.js"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q27",
+      "query": "validate an email address",
+      "relevant": [
+        "email_validator.py",
+        "form_validation.js"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q28",
+      "query": "thread-safe bank account deposit and withdraw",
+      "relevant": [
+        "BankAccount.java"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q29",
+      "query": "watch a directory for created or deleted files",
+      "relevant": [
+        "FileWatcher.java"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q30",
+      "query": "run independent jobs in parallel on a thread pool",
+      "relevant": [
+        "WorkerPool.java"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q31",
+      "query": "make image thumbnails keeping the aspect ratio",
+      "relevant": [
+        "image_resize.py"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q32",
+      "query": "load configuration from a JSON file and check required keys",
+      "relevant": [
+        "json_loader.py"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q33",
+      "query": "binary search tree insert and lookup",
+      "relevant": [
+        "BinarySearchTree.java"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q34",
+      "query": "replace the database with a mock in unit tests",
+      "relevant": [
+        "unit_testing_guide.txt"
+      ],
+      "style": "natural-language"
+    },
+    {
+      "id": "q35",
+      "query": "ReconnectingSocket",
+      "relevant": [
+        "websocket_client.js"
+      ],
+      "style": "identifier"
+    },
+    {
+      "id": "q36",
+      "query": "hmac.compare_digest",
+      "relevant": [
+        "password_hash.py"
+      ],
+      "style": "identifier"
+    },
+    {
+      "id": "q37",
+      "query": "ENTRY_MODIFY",
+      "relevant": [
+        "FileWatcher.java"
+      ],
+      "style": "identifier"
+    },
+    {
+      "id": "q38",
+      "query": "timingSafeEqual",
+      "relevant": [
+        "jwt_verify.js"
+      ],
+      "style": "identifier"
+    },
+    {
+      "id": "q39",
+      "query": "invokeAll",
+      "relevant": [
+        "WorkerPool.java"
+      ],
+      "style": "identifier"
+    },
+    {
+      "id": "q40",
+      "query": "OrderedDict move_to_end",
+      "relevant": [
+        "lru_cache.py"
+      ],
+      "style": "identifier"
+    },
+    {
+      "id": "q41",
+      "query": "heapq",
+      "relevant": [
+        "dijkstra.py"
+      ],
+      "style": "identifier"
+    },
+    {
+      "id": "q42",
+      "query": "AbortController",
+      "relevant": [
+        "fetch_timeout.js"
+      ],
+      "style": "identifier"
+    },
+    {
+      "id": "q43",
+      "query": "BigDecimal",
+      "relevant": [
+        "BankAccount.java"
+      ],
+      "style": "identifier"
+    },
+    {
+      "id": "q44",
+      "query": "\"429 Too Many Requests\"",
+      "relevant": [
+        "rest_api_design.txt",
+        "http_status_codes.txt"
+      ],
+      "style": "identifier"
+    }
+  ]
+}

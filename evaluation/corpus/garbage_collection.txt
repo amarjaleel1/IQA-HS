@@ -1,0 +1,3 @@
+Automatic memory management
+
+A garbage collector frees memory that the program can no longer reach. Mark-and-sweep collectors start from roots (stack variables, globals), mark every reachable object, then sweep the heap to free unmarked objects. Generational collectors exploit the observation that most objects die young: a small young generation is collected often and cheaply, survivors are promoted to an old generation. Reference counting frees objects immediately but cannot reclaim cycles without a backup tracer. The JVM, .NET and V8 all use generational tracing collectors.

@@ -1,0 +1,3 @@
+OAuth 2.0 authorization code flow
+
+The client application redirects the user to the authorization server, which authenticates the user and asks for consent. The server redirects back with a short-lived authorization code, and the client exchanges that code plus its client secret (or a PKCE verifier) for an access token and optionally a refresh token. Access tokens are presented to APIs in the Authorization: Bearer header and expire quickly; refresh tokens obtain new ones.

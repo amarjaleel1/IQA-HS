@@ -1,0 +1,3 @@
+Combining ranked lists
+
+Hybrid search engines run several retrievers, for example BM25 keyword search and dense vector search, and merge their result lists. Reciprocal Rank Fusion scores each document as the sum over retrievers of 1/(k + rank), with k around 60. It needs only ranks, not comparable scores, so it is robust when one retriever returns cosine similarities and the other returns BM25 scores. Documents that appear near the top of several lists are promoted. Alternatives are CombSUM over normalised scores and learned rankers.

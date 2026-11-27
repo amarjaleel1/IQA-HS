@@ -1,0 +1,3 @@
+HTTP status codes in brief
+
+2xx codes signal success: 200 OK and 201 Created. 3xx codes redirect, for example 301 Moved Permanently and 304 Not Modified for cached responses. 4xx codes are client errors: 400 Bad Request, 401 Unauthorized when credentials are missing, 403 Forbidden, 404 Not Found and 429 Too Many Requests when a client exceeds a rate limit. 5xx codes are server errors such as 500 Internal Server Error and 503 Service Unavailable.

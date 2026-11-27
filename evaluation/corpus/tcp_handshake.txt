@@ -1,0 +1,3 @@
+How a TCP connection is established
+
+TCP opens a connection with a three-way handshake. The client sends a SYN segment with its initial sequence number, the server answers with SYN-ACK acknowledging it and announcing its own sequence number, and the client replies with ACK. Only then can data flow. Connections are closed with FIN segments from each side. Lost segments are retransmitted after a timeout, and congestion control (slow start, congestion avoidance) limits how fast a sender transmits.

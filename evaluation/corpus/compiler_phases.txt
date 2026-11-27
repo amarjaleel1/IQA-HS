@@ -1,0 +1,3 @@
+Phases of a compiler
+
+The front end of a compiler performs lexical analysis, syntax analysis and semantic analysis. The lexer (scanner) groups characters into tokens such as identifiers, keywords, literals and operators. The parser checks the token sequence against a context-free grammar and builds an abstract syntax tree; recursive descent parsers implement one function per non-terminal. Semantic analysis checks types and scopes using a symbol table. The middle end translates the tree into an intermediate representation such as three-address code and optimises it, for example by constant folding and dead-code elimination. The back end generates target code.

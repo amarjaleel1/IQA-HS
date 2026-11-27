@@ -1,0 +1,3 @@
+Writing good unit tests
+
+A unit test checks one behaviour of a small piece of code in isolation. Follow arrange-act-assert, give each test a name that states the expected behaviour, and keep tests fast and deterministic. Replace slow or non-deterministic collaborators such as the network, the clock or the database with fakes or mocks. Write a failing test that reproduces a bug before fixing it so the bug cannot return. Coverage measures what was executed, not what was verified.
