@@ -1,0 +1,5753 @@
+{
+  "generatedAt": "2026-11-26T00:49:00.297Z",
+  "runner": "frontend/scripts/evaluate.ts",
+  "database": "PGlite (PostgreSQL 16 + pgvector) with supabase/migrations applied",
+  "embeddingModel": "Xenova/all-MiniLM-L6-v2 (quantized, mean pooling, L2-normalised; same as the browser)",
+  "corpus": {
+    "files": 48,
+    "chunks": 48,
+    "sha256": "eb6bf5aa5064c7ba02fd933bffafd8444feb9398c49ec960cd9ab78b79c38a29"
+  },
+  "queries": 44,
+  "cutoff": 5,
+  "idealPrecisionAt5": 0.24090909090909082,
+  "relevance": "binary, file level, evaluation/queries.json",
+  "rankingUnit": "chunks collapsed to files (first occurrence), top 50 chunks requested",
+  "rrfK": 60,
+  "summary": [
+    {
+      "id": "lexical",
+      "label": "Keyword only",
+      "mode": "lexical",
+      "compiled": true,
+      "precisionAt5": 0.13636363636363644,
+      "mrr": 0.6136363636363636,
+      "recallAt5": 0.5909090909090909,
+      "zeroResultQueries": 17
+    },
+    {
+      "id": "semantic",
+      "label": "Semantic only",
+      "mode": "semantic",
+      "compiled": true,
+      "precisionAt5": 0.22727272727272724,
+      "mrr": 0.9475206611570249,
+      "recallAt5": 0.9469696969696971,
+      "zeroResultQueries": 0
+    },
+    {
+      "id": "hybrid",
+      "label": "Hybrid (RRF)",
+      "mode": "hybrid",
+      "compiled": true,
+      "precisionAt5": 0.23181818181818176,
+      "mrr": 0.9795454545454546,
+      "recallAt5": 0.9696969696969698,
+      "zeroResultQueries": 0
+    },
+    {
+      "id": "lexical-raw",
+      "label": "Keyword, uncompiled query (ablation)",
+      "mode": "lexical",
+      "compiled": false,
+      "precisionAt5": 0.12272727272727278,
+      "mrr": 0.5454545454545454,
+      "recallAt5": 0.5227272727272727,
+      "zeroResultQueries": 20
+    },
+    {
+      "id": "hybrid-raw",
+      "label": "Hybrid, uncompiled query (ablation)",
+      "mode": "hybrid",
+      "compiled": false,
+      "precisionAt5": 0.23181818181818176,
+      "mrr": 0.9795454545454546,
+      "recallAt5": 0.9696969696969698,
+      "zeroResultQueries": 0
+    }
+  ],
+  "paired": [
+    {
+      "against": "lexical",
+      "hybridBetter": 17,
+      "hybridWorse": 0,
+      "tied": 27
+    },
+    {
+      "against": "semantic",
+      "hybridBetter": 2,
+      "hybridWorse": 0,
+      "tied": 42
+    },
+    {
+      "against": "lexical-raw",
+      "hybridBetter": 20,
+      "hybridWorse": 0,
+      "tied": 24
+    },
+    {
+      "against": "hybrid-raw",
+      "hybridBetter": 0,
+      "hybridWorse": 0,
+      "tied": 44
+    }
+  ],
+  "perQuery": [
+    {
+      "id": "q01",
+      "query": "Find Python functions that process CSV files",
+      "relevant": [
+        "csv_parser.py"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "process csv files",
+          "filters": "",
+          "relaxed": true
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "csv_parser.py",
+              "relevant": true
+            },
+            {
+              "file": "tsv_reader.py",
+              "relevant": false
+            },
+            {
+              "file": "logging_setup.py",
+              "relevant": false
+            },
+            {
+              "file": "email_validator.py",
+              "relevant": false
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "process csv files",
+          "filters": "symbol=function, language=python",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "csv_parser.py",
+              "relevant": true
+            },
+            {
+              "file": "tsv_reader.py",
+              "relevant": false
+            },
+            {
+              "file": "logging_setup.py",
+              "relevant": false
+            },
+            {
+              "file": "email_validator.py",
+              "relevant": false
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "process csv files",
+          "filters": "symbol=function, language=python",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "Find Python functions that process CSV files",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "csv_parser.py",
+              "relevant": true
+            },
+            {
+              "file": "tsv_reader.py",
+              "relevant": false
+            },
+            {
+              "file": "CsvExporter.java",
+              "relevant": false
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            },
+            {
+              "file": "logging_setup.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "Find Python functions that process CSV files",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q02",
+      "query": "parse comma separated values into dictionaries",
+      "relevant": [
+        "csv_parser.py"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "parse comma separated values into dictionaries",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "csv_parser.py",
+              "relevant": true
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            },
+            {
+              "file": "tsv_reader.py",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "array_utils.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "parse comma separated values into dictionaries",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "csv_parser.py",
+              "relevant": true
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            },
+            {
+              "file": "tsv_reader.py",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "array_utils.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "parse comma separated values into dictionaries",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "parse comma separated values into dictionaries",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "csv_parser.py",
+              "relevant": true
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            },
+            {
+              "file": "tsv_reader.py",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "array_utils.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "parse comma separated values into dictionaries",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q03",
+      "query": "export report rows as CSV with quoting",
+      "relevant": [
+        "CsvExporter.java"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "CsvExporter.java",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "export report rows as csv quoting",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "CsvExporter.java",
+              "relevant": true
+            },
+            {
+              "file": "tsv_reader.py",
+              "relevant": false
+            },
+            {
+              "file": "csv_parser.py",
+              "relevant": false
+            },
+            {
+              "file": "date_utils.js",
+              "relevant": false
+            },
+            {
+              "file": "markdown_render.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "export report rows as csv quoting",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "CsvExporter.java",
+              "relevant": true
+            },
+            {
+              "file": "tsv_reader.py",
+              "relevant": false
+            },
+            {
+              "file": "csv_parser.py",
+              "relevant": false
+            },
+            {
+              "file": "date_utils.js",
+              "relevant": false
+            },
+            {
+              "file": "markdown_render.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "export report rows as csv quoting",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "CsvExporter.java",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "export report rows as CSV with quoting",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "CsvExporter.java",
+              "relevant": true
+            },
+            {
+              "file": "tsv_reader.py",
+              "relevant": false
+            },
+            {
+              "file": "csv_parser.py",
+              "relevant": false
+            },
+            {
+              "file": "date_utils.js",
+              "relevant": false
+            },
+            {
+              "file": "markdown_render.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "export report rows as CSV with quoting",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q04",
+      "query": "retry a failed network request with exponential backoff",
+      "relevant": [
+        "http_retry.py",
+        "websocket_client.js"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "retry a failed network request exponential backoff",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "http_retry.py",
+              "relevant": true
+            },
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "http_status_codes.txt",
+              "relevant": false
+            },
+            {
+              "file": "api_gateway.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "retry a failed network request exponential backoff",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "http_retry.py",
+              "relevant": true
+            },
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "http_status_codes.txt",
+              "relevant": false
+            },
+            {
+              "file": "api_gateway.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "retry a failed network request exponential backoff",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "retry a failed network request with exponential backoff",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "http_retry.py",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            },
+            {
+              "file": "api_gateway.js",
+              "relevant": false
+            },
+            {
+              "file": "http_status_codes.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "retry a failed network request with exponential backoff",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q05",
+      "query": "limit how many requests a client can make per second",
+      "relevant": [
+        "rate_limiter.py",
+        "rest_api_design.txt",
+        "http_status_codes.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "limit how many requests a client can make per second",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "rate_limiter.py",
+              "relevant": true
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 0.6666666666666666,
+          "queryText": "limit how many requests a client can make per second",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "rate_limiter.py",
+              "relevant": true
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 0.6666666666666666,
+          "queryText": "limit how many requests a client can make per second",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "limit how many requests a client can make per second",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "rate_limiter.py",
+              "relevant": true
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 0.6666666666666666,
+          "queryText": "limit how many requests a client can make per second",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q06",
+      "query": "token bucket",
+      "relevant": [
+        "rate_limiter.py"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "rate_limiter.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "token bucket",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "rate_limiter.py",
+              "relevant": true
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "token bucket",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "rate_limiter.py",
+              "relevant": true
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "token bucket",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "rate_limiter.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "token bucket",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "rate_limiter.py",
+              "relevant": true
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "token bucket",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q07",
+      "query": "evict the least recently used entries when the cache is full",
+      "relevant": [
+        "lru_cache.py",
+        "caching_strategies.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "caching_strategies.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 0.5,
+          "queryText": "evict the least recently used entries when cache is full",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "caching_strategies.txt",
+              "relevant": true
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": true
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "FileWatcher.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "evict the least recently used entries when cache is full",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "caching_strategies.txt",
+              "relevant": true
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": true
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "FileWatcher.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "evict the least recently used entries when cache is full",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "caching_strategies.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 0.5,
+          "queryText": "evict the least recently used entries when the cache is full",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "caching_strategies.txt",
+              "relevant": true
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": true
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "FileWatcher.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "evict the least recently used entries when the cache is full",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q08",
+      "query": "how should passwords be stored securely",
+      "relevant": [
+        "password_storage_guide.txt",
+        "password_hash.py"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "how should passwords be stored securely",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": true
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": false
+            },
+            {
+              "file": "sql_injection.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "how should passwords be stored securely",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": true
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": false
+            },
+            {
+              "file": "sql_injection.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "how should passwords be stored securely",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "how should passwords be stored securely",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": true
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": false
+            },
+            {
+              "file": "sql_injection.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "how should passwords be stored securely",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q09",
+      "query": "PBKDF2 salt iterations",
+      "relevant": [
+        "password_hash.py",
+        "password_storage_guide.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "pbkdf2 salt iterations",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": true
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "pbkdf2 salt iterations",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": true
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "pbkdf2 salt iterations",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "PBKDF2 salt iterations",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": true
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "PBKDF2 salt iterations",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q10",
+      "query": "find code that verifies a JSON web token",
+      "relevant": [
+        "jwt_verify.js"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "jwt_verify.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "verifies a json web token",
+          "filters": "kind=code",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "jwt_verify.js",
+              "relevant": true
+            },
+            {
+              "file": "json_loader.py",
+              "relevant": false
+            },
+            {
+              "file": "api_gateway.js",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            },
+            {
+              "file": "rate_limiter.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "verifies a json web token",
+          "filters": "kind=code",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "jwt_verify.js",
+              "relevant": true
+            },
+            {
+              "file": "json_loader.py",
+              "relevant": false
+            },
+            {
+              "file": "api_gateway.js",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            },
+            {
+              "file": "rate_limiter.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "verifies a json web token",
+          "filters": "kind=code",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "find code that verifies a JSON web token",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "jwt_verify.js",
+              "relevant": true
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            },
+            {
+              "file": "http_status_codes.txt",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "api_gateway.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "find code that verifies a JSON web token",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q11",
+      "query": "java classes that authenticate users with a password",
+      "relevant": [
+        "AuthService.java"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "AuthService.java",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "authenticate users a password",
+          "filters": "symbol=class, language=java",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "AuthService.java",
+              "relevant": true
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "FileWatcher.java",
+              "relevant": false
+            },
+            {
+              "file": "CsvExporter.java",
+              "relevant": false
+            },
+            {
+              "file": "WorkerPool.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "authenticate users a password",
+          "filters": "symbol=class, language=java",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "AuthService.java",
+              "relevant": true
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "FileWatcher.java",
+              "relevant": false
+            },
+            {
+              "file": "CsvExporter.java",
+              "relevant": false
+            },
+            {
+              "file": "WorkerPool.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "authenticate users a password",
+          "filters": "symbol=class, language=java",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "AuthService.java",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "java classes that authenticate users with a password",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "AuthService.java",
+              "relevant": true
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "UserRepository.java",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "java classes that authenticate users with a password",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q12",
+      "query": "lock the account after too many failed logins",
+      "relevant": [
+        "AuthService.java"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "lock the account after too many failed logins",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "AuthService.java",
+              "relevant": true
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": false
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "lock the account after too many failed logins",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "AuthService.java",
+              "relevant": true
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": false
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "lock the account after too many failed logins",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "lock the account after too many failed logins",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "AuthService.java",
+              "relevant": true
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": false
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "lock the account after too many failed logins",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q13",
+      "query": "shortest path in a weighted graph",
+      "relevant": [
+        "dijkstra.py"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "dijkstra.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "shortest path a weighted graph",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "dijkstra.py",
+              "relevant": true
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "shortest path a weighted graph",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "dijkstra.py",
+              "relevant": true
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "shortest path a weighted graph",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "dijkstra.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "shortest path in a weighted graph",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "dijkstra.py",
+              "relevant": true
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "shortest path in a weighted graph",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q14",
+      "query": "find notes about backpropagation and gradient descent",
+      "relevant": [
+        "neural_networks_notes.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "neural_networks_notes.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "backpropagation gradient descent",
+          "filters": "kind=document",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "neural_networks_notes.txt",
+              "relevant": true
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            },
+            {
+              "file": "rank_fusion_notes.txt",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "backpropagation gradient descent",
+          "filters": "kind=document",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "neural_networks_notes.txt",
+              "relevant": true
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            },
+            {
+              "file": "rank_fusion_notes.txt",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "backpropagation gradient descent",
+          "filters": "kind=document",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "find notes about backpropagation and gradient descent",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "neural_networks_notes.txt",
+              "relevant": true
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": false
+            },
+            {
+              "file": "memoize.js",
+              "relevant": false
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "find notes about backpropagation and gradient descent",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q15",
+      "query": "how does reciprocal rank fusion combine retrievers",
+      "relevant": [
+        "rank_fusion_notes.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "rank_fusion_notes.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "how does reciprocal rank fusion combine retrievers",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "rank_fusion_notes.txt",
+              "relevant": true
+            },
+            {
+              "file": "array_utils.js",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "memoize.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "how does reciprocal rank fusion combine retrievers",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "rank_fusion_notes.txt",
+              "relevant": true
+            },
+            {
+              "file": "array_utils.js",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "memoize.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "how does reciprocal rank fusion combine retrievers",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "rank_fusion_notes.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "how does reciprocal rank fusion combine retrievers",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "rank_fusion_notes.txt",
+              "relevant": true
+            },
+            {
+              "file": "array_utils.js",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "memoize.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "how does reciprocal rank fusion combine retrievers",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q16",
+      "query": "find notes about the phases of a compiler",
+      "relevant": [
+        "compiler_phases.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "compiler_phases.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "the phases of a compiler",
+          "filters": "kind=document",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "compiler_phases.txt",
+              "relevant": true
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "caching_strategies.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "the phases of a compiler",
+          "filters": "kind=document",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "compiler_phases.txt",
+              "relevant": true
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "caching_strategies.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "the phases of a compiler",
+          "filters": "kind=document",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "find notes about the phases of a compiler",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "compiler_phases.txt",
+              "relevant": true
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "find notes about the phases of a compiler",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q17",
+      "query": "recursive descent parser for arithmetic expressions",
+      "relevant": [
+        "arithmetic_lexer.py",
+        "compiler_phases.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 0.5,
+          "queryText": "recursive descent parser arithmetic expressions",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": true
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": true
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "markdown_render.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "recursive descent parser arithmetic expressions",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": true
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": true
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "markdown_render.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "recursive descent parser arithmetic expressions",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 0.5,
+          "queryText": "recursive descent parser for arithmetic expressions",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": true
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": true
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "markdown_render.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "recursive descent parser for arithmetic expressions",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q18",
+      "query": "tokenize an arithmetic expression into numbers and operators",
+      "relevant": [
+        "arithmetic_lexer.py"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "tokenize an arithmetic expression into numbers operators",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": true
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "rate_limiter.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "tokenize an arithmetic expression into numbers operators",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": true
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "rate_limiter.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "tokenize an arithmetic expression into numbers operators",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "tokenize an arithmetic expression into numbers and operators",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": true
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "rate_limiter.py",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "tokenize an arithmetic expression into numbers and operators",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q19",
+      "query": "three-way handshake SYN ACK",
+      "relevant": [
+        "tcp_handshake.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "three-way handshake syn ack",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": true
+            },
+            {
+              "file": "tls_notes.txt",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            },
+            {
+              "file": "websocket_client.js",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "three-way handshake syn ack",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": true
+            },
+            {
+              "file": "tls_notes.txt",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            },
+            {
+              "file": "websocket_client.js",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "three-way handshake syn ack",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "three-way handshake SYN ACK",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": true
+            },
+            {
+              "file": "tls_notes.txt",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            },
+            {
+              "file": "websocket_client.js",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "three-way handshake SYN ACK",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q20",
+      "query": "how is unreachable memory reclaimed automatically",
+      "relevant": [
+        "garbage_collection.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "how is unreachable memory reclaimed automatically",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "garbage_collection.txt",
+              "relevant": true
+            },
+            {
+              "file": "caching_strategies.txt",
+              "relevant": false
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "how is unreachable memory reclaimed automatically",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "garbage_collection.txt",
+              "relevant": true
+            },
+            {
+              "file": "caching_strategies.txt",
+              "relevant": false
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "how is unreachable memory reclaimed automatically",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "how is unreachable memory reclaimed automatically",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "garbage_collection.txt",
+              "relevant": true
+            },
+            {
+              "file": "caching_strategies.txt",
+              "relevant": false
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "how is unreachable memory reclaimed automatically",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q21",
+      "query": "prevent SQL injection with parameterized queries",
+      "relevant": [
+        "sql_injection.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "sql_injection.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "prevent sql injection parameterized queries",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "sql_injection.txt",
+              "relevant": true
+            },
+            {
+              "file": "xss_prevention.txt",
+              "relevant": false
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "prevent sql injection parameterized queries",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "sql_injection.txt",
+              "relevant": true
+            },
+            {
+              "file": "xss_prevention.txt",
+              "relevant": false
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "prevent sql injection parameterized queries",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "sql_injection.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "prevent SQL injection with parameterized queries",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "sql_injection.txt",
+              "relevant": true
+            },
+            {
+              "file": "xss_prevention.txt",
+              "relevant": false
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "prevent SQL injection with parameterized queries",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q22",
+      "query": "wait until the user stops typing before sending a search request",
+      "relevant": [
+        "debounce.js"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "wait until the user stops typing before sending a search request",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "debounce.js",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "websocket_client.js",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "wait until the user stops typing before sending a search request",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "debounce.js",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "websocket_client.js",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "wait until the user stops typing before sending a search request",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "wait until the user stops typing before sending a search request",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "debounce.js",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "websocket_client.js",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "wait until the user stops typing before sending a search request",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q23",
+      "query": "abort a fetch request that takes too long",
+      "relevant": [
+        "fetch_timeout.js"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "abort a fetch request takes too long",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "fetch_timeout.js",
+              "relevant": true
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": false
+            },
+            {
+              "file": "WorkerPool.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "abort a fetch request takes too long",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "fetch_timeout.js",
+              "relevant": true
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": false
+            },
+            {
+              "file": "WorkerPool.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "abort a fetch request takes too long",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "abort a fetch request that takes too long",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "fetch_timeout.js",
+              "relevant": true
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": false
+            },
+            {
+              "file": "WorkerPool.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "abort a fetch request that takes too long",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q24",
+      "query": "convert markdown headings and links to html",
+      "relevant": [
+        "markdown_render.js"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "markdown_render.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "convert markdown headings links html",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "markdown_render.js",
+              "relevant": true
+            },
+            {
+              "file": "xss_prevention.txt",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "CsvExporter.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "convert markdown headings links html",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "markdown_render.js",
+              "relevant": true
+            },
+            {
+              "file": "xss_prevention.txt",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "CsvExporter.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "convert markdown headings links html",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "markdown_render.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "convert markdown headings and links to html",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "markdown_render.js",
+              "relevant": true
+            },
+            {
+              "file": "xss_prevention.txt",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "CsvExporter.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "convert markdown headings and links to html",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q25",
+      "query": "split an array into chunks of a fixed size",
+      "relevant": [
+        "array_utils.js"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "split an array into chunks of a fixed size",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "array_utils.js",
+              "relevant": true
+            },
+            {
+              "file": "image_resize.py",
+              "relevant": false
+            },
+            {
+              "file": "sorting_algorithms.txt",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "csv_parser.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "split an array into chunks of a fixed size",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "array_utils.js",
+              "relevant": true
+            },
+            {
+              "file": "image_resize.py",
+              "relevant": false
+            },
+            {
+              "file": "sorting_algorithms.txt",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "csv_parser.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "split an array into chunks of a fixed size",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "split an array into chunks of a fixed size",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "array_utils.js",
+              "relevant": true
+            },
+            {
+              "file": "image_resize.py",
+              "relevant": false
+            },
+            {
+              "file": "sorting_algorithms.txt",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "csv_parser.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "split an array into chunks of a fixed size",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q26",
+      "query": "reconnect a websocket after the connection drops",
+      "relevant": [
+        "websocket_client.js"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "reconnect a websocket after the connection drops",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "reconnect a websocket after the connection drops",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "reconnect a websocket after the connection drops",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "reconnect a websocket after the connection drops",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "reconnect a websocket after the connection drops",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q27",
+      "query": "validate an email address",
+      "relevant": [
+        "email_validator.py",
+        "form_validation.js"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "email_validator.py",
+              "relevant": true
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "validate an email address",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "email_validator.py",
+              "relevant": true
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": true
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": false
+            },
+            {
+              "file": "UserRepository.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "validate an email address",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "email_validator.py",
+              "relevant": true
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": true
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": false
+            },
+            {
+              "file": "UserRepository.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "validate an email address",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "email_validator.py",
+              "relevant": true
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "validate an email address",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "email_validator.py",
+              "relevant": true
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": true
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "password_hash.py",
+              "relevant": false
+            },
+            {
+              "file": "UserRepository.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "validate an email address",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q28",
+      "query": "thread-safe bank account deposit and withdraw",
+      "relevant": [
+        "BankAccount.java"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "thread-safe bank account deposit withdraw",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "BankAccount.java",
+              "relevant": true
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            },
+            {
+              "file": "WorkerPool.java",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "thread-safe bank account deposit withdraw",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "BankAccount.java",
+              "relevant": true
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            },
+            {
+              "file": "WorkerPool.java",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "thread-safe bank account deposit withdraw",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "thread-safe bank account deposit and withdraw",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "BankAccount.java",
+              "relevant": true
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            },
+            {
+              "file": "WorkerPool.java",
+              "relevant": false
+            },
+            {
+              "file": "password_storage_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "thread-safe bank account deposit and withdraw",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q29",
+      "query": "watch a directory for created or deleted files",
+      "relevant": [
+        "FileWatcher.java"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "FileWatcher.java",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "watch a directory created or deleted files",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "FileWatcher.java",
+              "relevant": true
+            },
+            {
+              "file": "logging_setup.py",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "caching_strategies.txt",
+              "relevant": false
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "watch a directory created or deleted files",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "FileWatcher.java",
+              "relevant": true
+            },
+            {
+              "file": "logging_setup.py",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "caching_strategies.txt",
+              "relevant": false
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "watch a directory created or deleted files",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "FileWatcher.java",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "watch a directory for created or deleted files",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "FileWatcher.java",
+              "relevant": true
+            },
+            {
+              "file": "logging_setup.py",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "caching_strategies.txt",
+              "relevant": false
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "watch a directory for created or deleted files",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q30",
+      "query": "run independent jobs in parallel on a thread pool",
+      "relevant": [
+        "WorkerPool.java"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "run independent jobs parallel a thread pool",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "WorkerPool.java",
+              "relevant": true
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "FileWatcher.java",
+              "relevant": false
+            },
+            {
+              "file": "dijkstra.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "run independent jobs parallel a thread pool",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "WorkerPool.java",
+              "relevant": true
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "FileWatcher.java",
+              "relevant": false
+            },
+            {
+              "file": "dijkstra.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "run independent jobs parallel a thread pool",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "run independent jobs in parallel on a thread pool",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "WorkerPool.java",
+              "relevant": true
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "FileWatcher.java",
+              "relevant": false
+            },
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "run independent jobs in parallel on a thread pool",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q31",
+      "query": "make image thumbnails keeping the aspect ratio",
+      "relevant": [
+        "image_resize.py"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "make image thumbnails keeping the aspect ratio",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "image_resize.py",
+              "relevant": true
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "neural_networks_notes.txt",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            },
+            {
+              "file": "rate_limiter.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "make image thumbnails keeping the aspect ratio",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "image_resize.py",
+              "relevant": true
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "neural_networks_notes.txt",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            },
+            {
+              "file": "rate_limiter.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "make image thumbnails keeping the aspect ratio",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "make image thumbnails keeping the aspect ratio",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "image_resize.py",
+              "relevant": true
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "neural_networks_notes.txt",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            },
+            {
+              "file": "rate_limiter.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "make image thumbnails keeping the aspect ratio",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q32",
+      "query": "load configuration from a JSON file and check required keys",
+      "relevant": [
+        "json_loader.py"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "json_loader.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "load configuration from a json file check required keys",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "json_loader.py",
+              "relevant": true
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": false
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "memoize.js",
+              "relevant": false
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "load configuration from a json file check required keys",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "json_loader.py",
+              "relevant": true
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": false
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "memoize.js",
+              "relevant": false
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "load configuration from a json file check required keys",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "json_loader.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "load configuration from a JSON file and check required keys",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "json_loader.py",
+              "relevant": true
+            },
+            {
+              "file": "form_validation.js",
+              "relevant": false
+            },
+            {
+              "file": "memoize.js",
+              "relevant": false
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "load configuration from a JSON file and check required keys",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q33",
+      "query": "binary search tree insert and lookup",
+      "relevant": [
+        "BinarySearchTree.java"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "binary search tree insert lookup",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": true
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            },
+            {
+              "file": "rank_fusion_notes.txt",
+              "relevant": false
+            },
+            {
+              "file": "dijkstra.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "binary search tree insert lookup",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": true
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            },
+            {
+              "file": "rank_fusion_notes.txt",
+              "relevant": false
+            },
+            {
+              "file": "dijkstra.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "binary search tree insert lookup",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "binary search tree insert and lookup",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": true
+            },
+            {
+              "file": "LinkedList.java",
+              "relevant": false
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            },
+            {
+              "file": "rank_fusion_notes.txt",
+              "relevant": false
+            },
+            {
+              "file": "dijkstra.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "binary search tree insert and lookup",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q34",
+      "query": "replace the database with a mock in unit tests",
+      "relevant": [
+        "unit_testing_guide.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "replace the database a mock unit tests",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": true
+            },
+            {
+              "file": "sql_injection.txt",
+              "relevant": false
+            },
+            {
+              "file": "UserRepository.java",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "replace the database a mock unit tests",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": true
+            },
+            {
+              "file": "sql_injection.txt",
+              "relevant": false
+            },
+            {
+              "file": "UserRepository.java",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "replace the database a mock unit tests",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "replace the database with a mock in unit tests",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": true
+            },
+            {
+              "file": "sql_injection.txt",
+              "relevant": false
+            },
+            {
+              "file": "UserRepository.java",
+              "relevant": false
+            },
+            {
+              "file": "BankAccount.java",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "replace the database with a mock in unit tests",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q35",
+      "query": "ReconnectingSocket",
+      "relevant": [
+        "websocket_client.js"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "reconnectingsocket",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "reconnectingsocket",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "reconnectingsocket",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "ReconnectingSocket",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "websocket_client.js",
+              "relevant": true
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "oauth_flow.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "ReconnectingSocket",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q36",
+      "query": "hmac.compare_digest",
+      "relevant": [
+        "password_hash.py"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "hmac.compare_digest",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "hmac.compare_digest",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "hmac.compare_digest",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "hmac.compare_digest",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "password_hash.py",
+              "relevant": true
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            },
+            {
+              "file": "jwt_verify.js",
+              "relevant": false
+            },
+            {
+              "file": "AuthService.java",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "hmac.compare_digest",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q37",
+      "query": "ENTRY_MODIFY",
+      "relevant": [
+        "FileWatcher.java"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "entry_modify",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "email_validator.py",
+              "relevant": false
+            },
+            {
+              "file": "sql_injection.txt",
+              "relevant": false
+            },
+            {
+              "file": "markdown_render.js",
+              "relevant": false
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 10,
+          "precisionAt5": 0,
+          "reciprocalRank": 0.1,
+          "recallAt5": 0,
+          "queryText": "entry_modify",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "email_validator.py",
+              "relevant": false
+            },
+            {
+              "file": "sql_injection.txt",
+              "relevant": false
+            },
+            {
+              "file": "markdown_render.js",
+              "relevant": false
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 10,
+          "precisionAt5": 0,
+          "reciprocalRank": 0.1,
+          "recallAt5": 0,
+          "queryText": "entry_modify",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "ENTRY_MODIFY",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "email_validator.py",
+              "relevant": false
+            },
+            {
+              "file": "sql_injection.txt",
+              "relevant": false
+            },
+            {
+              "file": "markdown_render.js",
+              "relevant": false
+            },
+            {
+              "file": "lru_cache.py",
+              "relevant": false
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 10,
+          "precisionAt5": 0,
+          "reciprocalRank": 0.1,
+          "recallAt5": 0,
+          "queryText": "ENTRY_MODIFY",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q38",
+      "query": "timingSafeEqual",
+      "relevant": [
+        "jwt_verify.js"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "jwt_verify.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "timingsafeequal",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            },
+            {
+              "file": "websocket_client.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 11,
+          "precisionAt5": 0,
+          "reciprocalRank": 0.09090909090909091,
+          "recallAt5": 0,
+          "queryText": "timingsafeequal",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "jwt_verify.js",
+              "relevant": true
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "timingsafeequal",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "jwt_verify.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "timingSafeEqual",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "jwt_verify.js",
+              "relevant": true
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            },
+            {
+              "file": "tcp_handshake.txt",
+              "relevant": false
+            },
+            {
+              "file": "session_store.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "timingSafeEqual",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q39",
+      "query": "invokeAll",
+      "relevant": [
+        "WorkerPool.java"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "invokeall",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "WorkerPool.java",
+              "relevant": true
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "invokeall",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "WorkerPool.java",
+              "relevant": true
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "invokeall",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "invokeAll",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "WorkerPool.java",
+              "relevant": true
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "unit_testing_guide.txt",
+              "relevant": false
+            },
+            {
+              "file": "arithmetic_lexer.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "invokeAll",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q40",
+      "query": "OrderedDict move_to_end",
+      "relevant": [
+        "lru_cache.py"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "ordereddict move_to_end",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "lru_cache.py",
+              "relevant": true
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            },
+            {
+              "file": "dijkstra.py",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "csv_parser.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "ordereddict move_to_end",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "lru_cache.py",
+              "relevant": true
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            },
+            {
+              "file": "dijkstra.py",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "csv_parser.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "ordereddict move_to_end",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [],
+          "firstRelevantRank": null,
+          "precisionAt5": 0,
+          "reciprocalRank": 0,
+          "recallAt5": 0,
+          "queryText": "OrderedDict move_to_end",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "lru_cache.py",
+              "relevant": true
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            },
+            {
+              "file": "dijkstra.py",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "csv_parser.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "OrderedDict move_to_end",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q41",
+      "query": "heapq",
+      "relevant": [
+        "dijkstra.py"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "dijkstra.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "heapq",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "dijkstra.py",
+              "relevant": true
+            },
+            {
+              "file": "sorting_algorithms.txt",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 2,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 0.5,
+          "recallAt5": 1,
+          "queryText": "heapq",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "dijkstra.py",
+              "relevant": true
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "sorting_algorithms.txt",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "heapq",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "dijkstra.py",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "heapq",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "dijkstra.py",
+              "relevant": true
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "sorting_algorithms.txt",
+              "relevant": false
+            },
+            {
+              "file": "BinarySearchTree.java",
+              "relevant": false
+            },
+            {
+              "file": "graph_bfs.py",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "heapq",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q42",
+      "query": "AbortController",
+      "relevant": [
+        "fetch_timeout.js"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "fetch_timeout.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "abortcontroller",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "fetch_timeout.js",
+              "relevant": true
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": false
+            },
+            {
+              "file": "FileWatcher.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "abortcontroller",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "fetch_timeout.js",
+              "relevant": true
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": false
+            },
+            {
+              "file": "FileWatcher.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "abortcontroller",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "fetch_timeout.js",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "AbortController",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "fetch_timeout.js",
+              "relevant": true
+            },
+            {
+              "file": "debounce.js",
+              "relevant": false
+            },
+            {
+              "file": "garbage_collection.txt",
+              "relevant": false
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": false
+            },
+            {
+              "file": "FileWatcher.java",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "AbortController",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q43",
+      "query": "BigDecimal",
+      "relevant": [
+        "BankAccount.java"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "BankAccount.java",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "bigdecimal",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "BankAccount.java",
+              "relevant": true
+            },
+            {
+              "file": "http_status_codes.txt",
+              "relevant": false
+            },
+            {
+              "file": "image_resize.py",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "bigdecimal",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "BankAccount.java",
+              "relevant": true
+            },
+            {
+              "file": "http_status_codes.txt",
+              "relevant": false
+            },
+            {
+              "file": "image_resize.py",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "bigdecimal",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "BankAccount.java",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "BigDecimal",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "BankAccount.java",
+              "relevant": true
+            },
+            {
+              "file": "http_status_codes.txt",
+              "relevant": false
+            },
+            {
+              "file": "image_resize.py",
+              "relevant": false
+            },
+            {
+              "file": "regex_tokenizer.js",
+              "relevant": false
+            },
+            {
+              "file": "compiler_phases.txt",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.2,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "BigDecimal",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    },
+    {
+      "id": "q44",
+      "query": "\"429 Too Many Requests\"",
+      "relevant": [
+        "rest_api_design.txt",
+        "http_status_codes.txt"
+      ],
+      "runs": {
+        "lexical": {
+          "top": [
+            {
+              "file": "http_status_codes.txt",
+              "relevant": true
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "\"429 too many requests\"",
+          "filters": "",
+          "relaxed": false
+        },
+        "semantic": {
+          "top": [
+            {
+              "file": "http_status_codes.txt",
+              "relevant": true
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": true
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "rate_limiter.py",
+              "relevant": false
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "\"429 too many requests\"",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid": {
+          "top": [
+            {
+              "file": "http_status_codes.txt",
+              "relevant": true
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": true
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "rate_limiter.py",
+              "relevant": false
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "\"429 too many requests\"",
+          "filters": "",
+          "relaxed": false
+        },
+        "lexical-raw": {
+          "top": [
+            {
+              "file": "http_status_codes.txt",
+              "relevant": true
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": true
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "\"429 Too Many Requests\"",
+          "filters": "",
+          "relaxed": false
+        },
+        "hybrid-raw": {
+          "top": [
+            {
+              "file": "http_status_codes.txt",
+              "relevant": true
+            },
+            {
+              "file": "rest_api_design.txt",
+              "relevant": true
+            },
+            {
+              "file": "http_retry.py",
+              "relevant": false
+            },
+            {
+              "file": "rate_limiter.py",
+              "relevant": false
+            },
+            {
+              "file": "fetch_timeout.js",
+              "relevant": false
+            }
+          ],
+          "firstRelevantRank": 1,
+          "precisionAt5": 0.4,
+          "reciprocalRank": 1,
+          "recallAt5": 1,
+          "queryText": "\"429 Too Many Requests\"",
+          "filters": "",
+          "relaxed": false
+        }
+      }
+    }
+  ]
+}
