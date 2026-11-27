@@ -16,7 +16,9 @@ export default defineConfig({
   reporter: [["list"], ["json", { outputFile: "test-results/e2e.json" }]],
   use: {
     baseURL: `http://localhost:${PORT}`,
-    channel: "chrome", // uses the installed Google Chrome; no browser download needed
+    // Default: the installed Google Chrome. Set PW_CHANNEL=chromium to use Playwright's
+    // bundled Chromium (`npx playwright install chromium`) where Chrome is not installed.
+    channel: process.env.PW_CHANNEL || "chrome",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

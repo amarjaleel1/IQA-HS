@@ -8,7 +8,10 @@ for (const theme of ["dark", "light"] as const) {
     for (const v of VIEWS) {
       test(`${v.name} has no WCAG A/AA violations`, async ({ page }) => {
         await page.goto("/");
-        if (theme === "light") await page.getByRole("button", { name: /Switch to light theme/ }).click();
+        if ((await page.locator("html").getAttribute("data-theme")) !== theme) {
+          await page.getByRole("button", { name: new RegExp(`Switch to ${theme} theme`) }).click();
+        }
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await gotoView(page, v.name);
         await page.waitForTimeout(400);
 

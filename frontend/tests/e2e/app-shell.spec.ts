@@ -5,7 +5,7 @@ test.describe("app shell (all viewports)", () => {
   test("loads with no console errors or uncaught exceptions", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Intelligent Search Workspace/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Hybrid Search$/);
     await page.waitForTimeout(500);
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -55,13 +55,14 @@ test.describe("app shell (all viewports)", () => {
 
   test("theme toggle switches data-theme and the choice survives a reload", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await page.getByRole("button", { name: /Switch to light theme/ }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await page.reload();
+    // Light is the default theme.
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.getByRole("button", { name: /Switch to dark theme/ }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.getByRole("button", { name: /Switch to light theme/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 
   test("command palette: Ctrl+K opens, Escape closes and returns focus, page jump works", async ({ page }) => {
@@ -76,7 +77,7 @@ test.describe("app shell (all viewports)", () => {
     // header button opens it too (keyboard-operable button, not a div)
     await page.getByRole("button", { name: /Search or jump to/ }).click();
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Search History Log" }).click();
+    await dialog.getByRole("option", { name: "Search History" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Search History/);
   });
 
@@ -134,5 +135,34 @@ test.describe("app shell (all viewports)", () => {
     await page.getByRole("button", { name: /Reset Defaults/ }).click();
     await expect(page.getByLabel("Default search mode")).toHaveValue("hybrid");
     await expect(page.getByLabel("Compact mode")).not.toBeChecked();
+  });
+
+  test("compiler workbench compiles live and points at errors", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/");
+    await gotoView(page, "Compiler Workbench");
+    const input = page.getByLabel("Source query");
+    await input.fill("find Python documents about indexing");
+    await expect(page.getByTestId("compile-status")).toHaveText(/Failed in semantic analysis/);
+    await expect(page.getByTestId("diagnostics")).toContainText("S004");
+    await input.fill("Find Python functions that process CSV files");
+    await expect(page.getByTestId("compile-status")).toHaveText(/Compiled/);
+    await page.getByRole("tab", { name: /Codegen/ }).click();
+    await expect(page.getByTestId("codegen-output")).toContainText('"query_text": "process csv files"');
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("a query that does not compile is reported in search without contacting the database", async ({ page }) => {
+    await page.goto("/");
+    await gotoView(page, "Hybrid Search");
+    await page.getByLabel("Search query").fill("csv OR");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page.getByTestId("search-compile-error")).toContainText("P001");
+  });
+
+  test("evaluation lab shows the recorded benchmark", async ({ page }) => {
+    await page.goto("/");
+    await gotoView(page, "Evaluation Lab");
+    await expect(page.getByTestId("ev-summary-table")).toContainText("Hybrid (RRF)");
   });
 });

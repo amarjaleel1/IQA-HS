@@ -1,10 +1,10 @@
 import { expect, type Page } from "@playwright/test";
 
 export const VIEWS = [
-  { name: "Overview", heading: /Intelligent Query Analyzer & Search System/ },
-  { name: "Intelligent Search", heading: /Intelligent Search Workspace/ },
-  { name: "Query Analyzer", heading: /^Query Analyzer$/ },
-  { name: "Compiler Pipeline", heading: /Compiler Pipeline Visualization/ },
+  { name: "Overview", heading: /A query compiler in front of a hybrid search engine/ },
+  { name: "Compiler Workbench", heading: /^Compiler Workbench$/ },
+  { name: "Hybrid Search", heading: /^Hybrid Search$/ },
+  { name: "Evaluation Lab", heading: /^Evaluation Lab$/ },
   { name: "Document Library", heading: /Document & Code Library/ },
   { name: "Search History", heading: /Search History & Query Logs/ },
   { name: "Analytics", heading: /^Analytics$/ },
