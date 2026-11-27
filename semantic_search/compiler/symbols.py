@@ -1,12 +1,69 @@
-from .errors import SemanticError
+"""Vocabulary of the query language (kept identical to frontend/src/lib/compiler)."""
 
+ACTIONS = frozenset({"find", "show", "search", "locate", "get", "list", "fetch"})
 
-SUPPORTED_LANGUAGES = frozenset({"python", "java", "javascript"})
-SUPPORTED_TARGETS = frozenset({"document", "code", "function", "class", "file"})
+TARGETS = {
+    "function": "function",
+    "functions": "function",
+    "method": "function",
+    "methods": "function",
+    "class": "class",
+    "classes": "class",
+    "code": "code",
+    "file": "file",
+    "files": "file",
+    "document": "document",
+    "documents": "document",
+    "doc": "document",
+    "docs": "document",
+    "note": "document",
+    "notes": "document",
+    "paper": "document",
+    "papers": "document",
+}
 
+LANGUAGES = {
+    "python": "python",
+    "py": "python",
+    "javascript": "javascript",
+    "js": "javascript",
+    "java": "java",
+    "typescript": "typescript",
+    "ts": "typescript",
+}
 
-def validate_symbols(target: str | None, language: str | None) -> None:
-    if target is not None and target not in SUPPORTED_TARGETS:
-        raise SemanticError(f"Unsupported search target '{target}'.")
-    if language is not None and language not in SUPPORTED_LANGUAGES:
-        raise SemanticError(f"Unsupported programming language '{language}'.")
+RELATIONS = frozenset(
+    {"that", "which", "where", "with", "about", "for", "on", "in", "related", "to", "regarding", "containing"}
+)
+
+LIMIT_WORDS = frozenset({"limit", "top", "first"})
+
+FIELD_ALIASES = {
+    "lang": "language",
+    "language": "language",
+    "kind": "kind",
+    "type": "type",
+    "ext": "type",
+    "symbol": "symbol",
+}
+
+FIELD_VALUES = {
+    "kind": ("code", "document"),
+    "language": ("python", "javascript", "java", "typescript"),
+    "symbol": ("function", "class"),
+    "type": ("pdf", "docx", "txt", "py", "js", "jsx", "ts", "tsx", "java"),
+}
+
+DOCUMENT_TYPES = frozenset({"pdf", "docx", "txt"})
+TYPE_LANGUAGE = {
+    "py": "python",
+    "js": "javascript",
+    "jsx": "javascript",
+    "ts": "typescript",
+    "tsx": "typescript",
+    "java": "java",
+}
+
+DEFAULT_LIMIT = 10
+MAX_LIMIT = 100
+DEFAULT_RRF_K = 60
