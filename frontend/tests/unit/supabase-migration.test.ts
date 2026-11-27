@@ -7,39 +7,33 @@ import {
 } from "@/lib/chunking/chunker";
 import { getFileExtension, isCodeFile } from "@/lib/extractors/client-extractors";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
-import { tokenizeQuery, parseTokens, compileQueryTrace } from "@/lib/compiler-engine";
+import { compile } from "@/lib/compiler";
+import { lex } from "@/lib/compiler/lexer";
+import { parse } from "@/lib/compiler/parser";
 
 describe("Supabase-Only Migration Unit Tests", () => {
   describe("AT-01 & AT-02: Compiler Tokenizer & Parser", () => {
     it("tokenizes query with action, language, target and limit", () => {
-      const tokens = tokenizeQuery('find Python functions with "csv reader" limit 5');
+      const { tokens } = lex('find Python functions with "csv reader" limit 5');
       const kinds = tokens.map((t) => t.kind);
-      expect(kinds).toContain("ACTION");
-      expect(kinds).toContain("LANGUAGE");
-      expect(kinds).toContain("TARGET");
-      expect(kinds).toContain("RELATION");
-      expect(kinds).toContain("PHRASE");
-      expect(kinds).toContain("LIMIT");
-      expect(kinds).toContain("NUMBER");
+      expect(kinds).toEqual(["ACTION", "LANGUAGE", "TARGET", "RELATION", "PHRASE", "LIMIT", "NUMBER", "EOF"]);
     });
 
-    it("parses tokens into structured QueryAST", () => {
-      const tokens = tokenizeQuery('find Python functions with "csv reader" limit 5');
-      const ast = parseTokens(tokens, 'find Python functions with "csv reader" limit 5');
-      expect(ast.action).toBe("find");
-      expect(ast.target).toBe("function");
-      expect(ast.language).toBe("python");
-      expect(ast.topic).toBe('"csv reader"');
-      expect(ast.limit).toBe(5);
+    it("parses tokens into a QueryNode AST", () => {
+      const source = 'find Python functions with "csv reader" limit 5';
+      const { ast, diagnostics } = parse(lex(source).tokens, source);
+      expect(diagnostics).toEqual([]);
+      expect(ast.action?.value).toBe("find");
+      expect(ast.targets.map((t) => t.value)).toEqual(["function"]);
+      expect(ast.languages.map((l) => l.value)).toEqual(["python"]);
+      expect(ast.body).toEqual([{ kind: "Phrase", text: "csv reader", span: { start: 27, end: 39 } }]);
+      expect(ast.limits[0].value).toBe(5);
     });
 
-    it("compiles query into 7-stage explanation trace without network calls", () => {
-      const trace = compileQueryTrace("Search Java classes that implement authentication");
-      expect(trace.stages).toHaveLength(7);
-      expect(trace.ast.language).toBe("java");
-      expect(trace.ast.target).toBe("class");
-      expect(trace.optimizedIr.filters.language).toBe("java");
-      expect(trace.optimizedIr.filters.symbol_kind).toBe("class");
+    it("compiles a query into RPC arguments without network calls", () => {
+      const c = compile("Search Java classes that implement authentication");
+      expect(c.ok).toBe(true);
+      expect(c.output?.args).toMatchObject({ filter_language: "java", filter_symbol: "class", query_text: "implement authentication" });
     });
   });
 

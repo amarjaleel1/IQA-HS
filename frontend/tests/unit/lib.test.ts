@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiClient, ApiError } from "@/lib/api-client";
 import { MAX_UPLOAD_BYTES, validateUploads } from "@/lib/upload-validation";
 import { extractHighlightTerms } from "@/lib/highlight";
-import { compileQueryTrace } from "@/lib/compiler-engine";
+import { compile } from "@/lib/compiler";
 import { extractBasicPdfText } from "@/lib/extractors/client-extractors";
 import zlib from "zlib";
 
@@ -66,20 +66,21 @@ describe("ApiClient", () => {
   it("runs the query compiler locally without calling a server", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    const trace = await new ApiClient().explain("Find Python functions that process CSV files");
-    expect(trace.stages).toHaveLength(7);
-    expect(trace.ast.language).toBe("python");
+    const compilation = await new ApiClient().explain("Find Python functions that process CSV files");
+    expect(compilation.ok).toBe(true);
+    expect(compilation.stages.map((s) => s.stage)).toEqual(["lexer", "parser", "semantic", "ir", "optimizer", "codegen"]);
+    expect(compilation.ast?.languages[0].value).toBe("python");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
 describe("browser-based TypeScript compiler", () => {
-  it("produces a structurally complete trace", () => {
-    const t = compileQueryTrace("Find Python functions that process CSV files");
+  it("produces a structurally complete compilation", () => {
+    const t = compile("Find Python functions that process CSV files");
     expect(t.tokens.length).toBeGreaterThan(3);
-    expect(t.ast.language).toBe("python");
-    expect(t.stages.length).toBeGreaterThanOrEqual(7);
-    expect(t.optimizedIr.limit).toBeGreaterThan(0);
+    expect(t.ast?.languages[0].value).toBe("python");
+    expect(t.stages.every((s) => s.status === "ok")).toBe(true);
+    expect(t.optimizedIr!.limit).toBeGreaterThan(0);
   });
 });
 

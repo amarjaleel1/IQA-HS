@@ -96,7 +96,7 @@ describe("Sidebar", () => {
 
   it("marks the current page and reports the real backend state", () => {
     render(<Sidebar {...base} />);
-    expect(screen.getByRole("button", { name: /Intelligent Search/ })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: /Hybrid Search/ })).toHaveAttribute("aria-current", "page");
     expect(screen.getByTestId("engine-status")).toHaveTextContent("Supabase connected");
   });
 
@@ -156,7 +156,7 @@ describe("SearchView states", () => {
     render(<SearchView {...searchProps({ error: "Cannot reach the backend", onExecuteSearch })} />);
     expect(screen.getByTestId("search-error")).toHaveTextContent("Cannot reach the backend");
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(onExecuteSearch).toHaveBeenCalledWith("csv", "hybrid");
+    expect(onExecuteSearch).toHaveBeenCalledWith("csv", "hybrid", { kind: "all", type: "ALL", page: 0 });
   });
 
   it("shows the empty state when a search returned nothing", () => {
@@ -181,13 +181,33 @@ describe("SearchView states", () => {
     expect(screen.getByTestId("result-card").querySelector("mark")).toBeNull();
   });
 
-  it("filters client-side by kind and reports 'X of Y'", async () => {
+  // FE-07: filters used to hide already-returned rows; they now re-run the search server-side.
+  it("re-runs the search with the kind and type filters instead of filtering in the browser", async () => {
+    const onExecuteSearch = vi.fn();
     const results = [result(), result({ id: "r2", title: "Report", kind: "document", type: "PDF" })];
-    render(<SearchView {...searchProps({ results })} />);
-    expect(screen.getAllByTestId("result-card")).toHaveLength(2);
+    render(<SearchView {...searchProps({ results, onExecuteSearch, totalHits: 2 })} />);
     await userEvent.click(screen.getByRole("button", { name: "Documents" }));
-    expect(screen.getAllByTestId("result-card")).toHaveLength(1);
-    expect(screen.getByTestId("result-summary")).toHaveTextContent("1 of 2");
+    expect(onExecuteSearch).toHaveBeenLastCalledWith("csv", "hybrid", { kind: "document", type: "ALL", page: 0 });
+    await userEvent.selectOptions(screen.getByLabelText("Type"), "PDF");
+    expect(onExecuteSearch).toHaveBeenLastCalledWith("csv", "hybrid", { kind: "document", type: "PDF", page: 0 });
+    // Both rows are still rendered: nothing is hidden client-side.
+    expect(screen.getAllByTestId("result-card")).toHaveLength(2);
+    expect(screen.getByTestId("result-summary")).toHaveTextContent("1–2 of 2");
+  });
+
+  it("pages through results with the server-side offset", async () => {
+    const onExecuteSearch = vi.fn();
+    render(
+      <SearchView
+        {...searchProps({ results: [result()], onExecuteSearch, totalHits: 25, pageSize: 10, request: { kind: "all", type: "ALL", page: 1 } })}
+      />
+    );
+    expect(screen.getByText("Page 2 of 3")).toBeInTheDocument();
+    expect(screen.getByTestId("result-summary")).toHaveTextContent("11–11 of 25");
+    await userEvent.click(screen.getByRole("button", { name: /Next/ }));
+    expect(onExecuteSearch).toHaveBeenLastCalledWith("csv", "hybrid", { kind: "all", type: "ALL", page: 2 });
+    await userEvent.click(screen.getByRole("button", { name: /Previous/ }));
+    expect(onExecuteSearch).toHaveBeenLastCalledWith("csv", "hybrid", { kind: "all", type: "ALL", page: 0 });
   });
 
   it("sorts by title when asked", async () => {
@@ -195,14 +215,12 @@ describe("SearchView states", () => {
     render(<SearchView {...searchProps({ results })} />);
     const titles = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(titles()[0]).toContain("zeta"); // by score
-    await userEvent.click(screen.getByRole("button", { name: "Filters & Sort" }));
     await userEvent.click(screen.getByRole("button", { name: "Title (A–Z)" }));
     expect(titles()[0]).toContain("alpha");
   });
 
   it("offers no 'Most Recent' sort, because results carry no timestamp", async () => {
     render(<SearchView {...searchProps({ results: [result()] })} />);
-    await userEvent.click(screen.getByRole("button", { name: "Filters & Sort" }));
     expect(screen.queryByText(/Most Recent/)).toBeNull();
   });
 
@@ -221,7 +239,7 @@ describe("SearchView states", () => {
     );
     expect(screen.getByRole("button", { name: /Keyword Only/ })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(screen.getByRole("button", { name: "Search" }));
-    expect(onExecuteSearch).toHaveBeenCalledWith("csv", "lexical");
+    expect(onExecuteSearch).toHaveBeenCalledWith("csv", "lexical", { kind: "all", type: "ALL", page: 0 });
   });
 
   it("hides the microphone when voice input is disabled in Settings", () => {
